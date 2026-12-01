@@ -1,10 +1,16 @@
-> **Pure Minimal 极简纯净版（非官方衍生 Fork）**
+> **Antigravity Minimal Theme · 清透极简 × 二次元 Q 版桌宠版（非官方衍生 Fork）**
 >
-> 本仓库基于 [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)（GPL-3.0）精简与重构配色而来（修改日期：`2026-12-01`，非原项目官方发布，完整开源致谢与修改记录见 [NOTICE](./NOTICE) 与 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)）。
+> 本仓库基于 [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)（GPL-3.0）深度优化视觉配色、交互体验与桌宠体系而来（修改日期：`2026-12-01`，非原项目官方发布，完整开源致谢与修改记录见 [NOTICE](./NOTICE) 与 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)）。
 >
-> **核心改动（开箱即极简整洁）**：
-> - **Apple / Linear 极简中性配色**：重构浅色为纯白画布 (`#FFFFFF`) + 苹果质感浅灰侧栏 (`#F5F5F7`)，深色为深邃中性炭黑 (`#111113` / `#0B0B0D`)；彻底移除廉价亮蓝边框、侧栏蓝光斑与刺眼粉红行内代码。
-> - **零干扰默认预设**：出厂默认单色强调 (`mono`)、零环境光 (`ambientIntensity: 0`)、关闭像素桌宠，**保留并美化底部实时 Token / 速率 / 5h 额度 / 上下文状态条**，默认选用 `Noto Sans SC` + `Cascadia Code` 字体并优化中文加粗防粘连（所有原版功能仍可在「设置 → 外观」中随时自由调整）。
+> **核心改动（开箱即清爽好用）**：
+> - **全主题动态配色系统（支持自由切换）**：重构所有界面元素（侧栏激活态、行内代码、代码块、用户气泡、导轨圆点、输入框与发送/停止按钮、Shadow DOM 弹窗进度条及 3D 液体试管）以动态跟随当前主题强调色：
+>   - **`cobalt`（默认 · 清透冰川浅蓝 × 薄荷水青）**：纯白画布 (`#FFFFFF`) + 清爽冰雾侧栏 (`#F4FBFC`) + 冰川蓝 (`#0EA5E9 / #38BDF8`) 与薄荷青 (`#5EEAD4`) 渐进过渡；
+>   - **`mono`（Apple / Linear 极简黑白灰）**：纯净高级灰单色与半透银灰试管，可随时在「设置 → 外观 → 强调色」自由切换；
+>   - 完整兼容 **`iris`（清透靛紫）**、**`amber`（柔暖琥珀）**、**`warm` / `alabaster` / `host`** 及深浅色无缝切换。
+> - **四位高清非像素 Q 版动漫桌宠 + 60fps 现代互动**：彻底移除像素风道具与低帧抖动，替换为 Retina 高清透明立绘（纯本地内嵌，零外网请求）：
+>   - **DeepSeek · 蓝色大肥鱼（蓝鲸女仆娘）** / **Gemini · 哈基米猫娘** / **Claude · 小克** / **Codex · 白龙娘**；
+>   - 支持 **60fps 柔顺呼吸与 Q 弹动效**、平滑矢量特效粒子（爱心 / 四芒星 / Zzz / 汗滴），以及 **悬停名牌 / 单击摸头气泡 / 双击彩蛋转圈 / 右键投喂 / 拖拽落地台词** 全套现代微交互。
+> - **美化底部实时状态条 & 3D 试管弹窗**：保留 `5h 额度 / tok/s 速率 / 缓存命中 / 上下文进度环`，采用 `Noto Sans SC` + `Cascadia Code` 字体，重绘 6px 扁平圆润进度条与柔滑苹果分段控件。
 > - **支持 `custom.css` 热加载**：参考 [custom.css.example](./custom.css.example) 在插件目录新建 `custom.css`，即可随时覆盖个人样式且升级不被覆盖。
 >
 > **快速安装 / 卸载（要求 Node.js >= 22.0.0）**：

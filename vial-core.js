@@ -365,9 +365,9 @@
         crit = mix(crit, CRIT_CONV, smoothstep(0.30, 0.76, h));
         crit = mix(crit, CRIT_TOOL, smoothstep(0.68, 1.00, h));
         if (u_accent > 2.5) {
-          vec3 monoSea = mix(vec3(0.110, 0.115, 0.128), vec3(0.310, 0.320, 0.345), smoothstep(0.0, 0.40, h));
-          monoSea = mix(monoSea, vec3(0.580, 0.595, 0.625), smoothstep(0.34, 0.78, h));
-          monoSea = mix(monoSea, vec3(0.865, 0.875, 0.895), smoothstep(0.70, 1.00, h));
+          vec3 monoSea = mix(vec3(0.247, 0.247, 0.275), vec3(0.443, 0.443, 0.478), smoothstep(0.0, 0.42, h));
+          monoSea = mix(monoSea, vec3(0.631, 0.631, 0.667), smoothstep(0.36, 0.78, h));
+          monoSea = mix(monoSea, vec3(0.894, 0.894, 0.906), smoothstep(0.70, 1.00, h));
           return mix(monoSea, crit, u_critical);
         }
         if (u_accent > 1.5) {
@@ -382,19 +382,19 @@
           irisSea = mix(irisSea, vec3(0.768, 0.620, 0.992), smoothstep(0.70, 1.00, h));
           return mix(irisSea, crit, u_critical);
         }
-        vec3 sea = mix(ION_DEEP, ION_SYS, smoothstep(0.0, 0.38, h));
-        sea = mix(sea, ION_CONV, smoothstep(0.30, 0.78, h));
-        sea = mix(sea, ION_TOOL, smoothstep(0.68, 1.00, h));
+        vec3 sea = mix(vec3(0.055, 0.365, 0.560), vec3(0.145, 0.655, 0.890), smoothstep(0.0, 0.45, h));
+        sea = mix(sea, vec3(0.320, 0.820, 0.940), smoothstep(0.38, 0.80, h));
+        sea = mix(sea, vec3(0.580, 0.935, 0.960), smoothstep(0.72, 1.00, h));
         vec3 darkCamp = mix(CAMP_INDIGO, CAMP_ASTRAL, smoothstep(0.22, 0.96, h));
-        return mix(mix(sea, darkCamp, u_camp * 0.22), crit, u_critical);
+        return mix(mix(sea, darkCamp, u_camp * 0.14), crit, u_critical);
       }
 
       vec3 dayCrit = mix(DAY_VIOLET * 0.86, DAY_VIOLET, smoothstep(0.0, 0.34, h));
       dayCrit = mix(dayCrit, DAY_AMBER_RED, smoothstep(0.28, 0.80, h));
       dayCrit = mix(dayCrit, vec3(0.960, 0.560, 0.065), smoothstep(0.76, 1.00, h));
       if (u_accent > 2.5) {
-        vec3 dayMono = mix(vec3(0.153, 0.153, 0.165), vec3(0.322, 0.322, 0.357), smoothstep(0.0, 0.50, h));
-        return mix(mix(dayMono, vec3(0.455, 0.455, 0.490), smoothstep(0.45, 1.00, h)), dayCrit, u_critical);
+        vec3 dayMono = mix(vec3(0.455, 0.470, 0.505), vec3(0.655, 0.675, 0.710), smoothstep(0.0, 0.52, h));
+        return mix(mix(dayMono, vec3(0.845, 0.860, 0.890), smoothstep(0.48, 1.00, h)), dayCrit, u_critical);
       }
       if (u_accent > 1.5) {
         vec3 dayAmb = mix(vec3(0.706, 0.325, 0.035), vec3(0.851, 0.467, 0.024), smoothstep(0.0, 0.50, h));
@@ -404,12 +404,10 @@
         vec3 dayIris = mix(vec3(0.357, 0.129, 0.714), vec3(0.486, 0.227, 0.929), smoothstep(0.0, 0.50, h));
         return mix(mix(dayIris, vec3(0.659, 0.333, 0.969), smoothstep(0.45, 1.00, h)), dayCrit, u_critical);
       }
-      vec3 daySea = mix(DAY_ROYAL, DAY_COBALT, smoothstep(0.0, 0.48, h));
-      daySea = mix(daySea, DAY_SKY, smoothstep(0.42, 0.88, h));
-      daySea = mix(daySea, DAY_CROWN, smoothstep(0.82, 1.00, h));
-      daySea = mix(daySea, mix(DAY_VIOLET, CLD_CONV, 0.32 * h), u_camp * 0.20);
-      float warnShift = smoothstep(0.68, 0.85, u_fill);
-      daySea = mix(daySea, mix(DAY_ROYAL, DAY_VIOLET, smoothstep(0.10, 0.78, h)), warnShift * 0.68);
+      vec3 daySea = mix(vec3(0.220, 0.741, 0.973), vec3(0.369, 0.918, 0.831), smoothstep(0.0, 0.55, h));
+      daySea = mix(daySea, vec3(0.680, 0.945, 0.965), smoothstep(0.50, 1.00, h));
+      float warnShift = smoothstep(0.74, 0.90, u_fill);
+      daySea = mix(daySea, mix(vec3(0.145, 0.580, 0.920), DAY_VIOLET, smoothstep(0.10, 0.78, h)), warnShift * 0.42);
       return mix(daySea, dayCrit, u_critical);
     }
 
@@ -683,15 +681,21 @@
       float rimMask = smoothstep(1.65, 0.95, distOut) * smoothstep(-0.35, 0.35, distOut);
       float prismGrad = 0.5 + 0.5 * sin(px.y * 0.032 - u_time * 0.40 + dx * 0.04);
       vec3 darkRimLeft = mix(vec3(0.72, 0.85, 0.98), mix(vec3(0.22, 0.48, 0.92), vec3(0.48, 0.56, 0.92), prismGrad), 0.30);
-      vec3 lightRim = mix(DAY_RIM_REF, vec3(0.118, 0.161, 0.231), 0.52 + 0.25 * smoothstep(-0.6, 0.7, uOut));
+      vec3 lightRim = u_accent <= 0.5
+        ? mix(vec3(0.76, 0.88, 0.96), vec3(0.42, 0.56, 0.68), 0.35 + 0.20 * smoothstep(-0.6, 0.7, uOut))
+        : (u_accent > 2.5
+          ? mix(vec3(0.84, 0.85, 0.88), vec3(0.48, 0.50, 0.55), 0.38 + 0.20 * smoothstep(-0.6, 0.7, uOut))
+          : mix(DAY_RIM_REF, vec3(0.118, 0.161, 0.231), 0.52 + 0.25 * smoothstep(-0.6, 0.7, uOut)));
       vec3 rimCol = u_dark > 0.5 ? mix(darkRimLeft, vec3(0.20, 0.30, 0.46), smoothstep(-0.6, 0.7, uOut)) : lightRim;
-      layerOver(col, alpha, rimCol, rimMask * mix(0.82, 0.84, u_dark));
+      layerOver(col, alpha, rimCol, rimMask * mix(u_accent <= 0.5 ? 0.58 : (u_accent > 2.5 ? 0.62 : 0.78), 0.84, u_dark));
 
-      // 8. Mono 钛银单色纯化 + 抖动 + 刻度小纹理 premultiplied alpha 混合叠加
-      if (u_accent > 2.5 && u_critical < 0.5) {
-        float monoLum = dot(col, vec3(0.299, 0.587, 0.114));
-        col = mix(col, vec3(monoLum * 0.99, monoLum, monoLum * 1.01), 0.94);
-      } else if (u_accent > 0.5 && u_dark <= 0.5 && u_critical < 0.5) {
+      // 8. 动态主题保色（cobalt 冰川浅蓝 / mono 极简银灰 / iris 靛紫 / amber 琥珀）+ 抖动 + 刻度叠加
+      if (u_accent <= 0.5 && u_critical < 0.5) {
+        col = mix(col, clamp(col * vec3(0.96, 1.03, 1.06), 0.0, 1.0), 0.14);
+      } else if (u_accent > 2.5 && u_critical < 0.5) {
+        float mLum = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, clamp(vec3(mLum * 1.02), 0.0, 1.0), 0.72);
+      } else if (u_accent > 0.5 && u_accent <= 2.5 && u_dark <= 0.5 && u_critical < 0.5) {
         float lum = dot(col, vec3(0.299, 0.587, 0.114));
         vec3 toneTint = u_accent > 1.5 ? vec3(lum * 1.24, lum * 0.88, lum * 0.52) : vec3(lum * 0.96, lum * 0.78, lum * 1.28);
         col = mix(col, clamp(toneTint, 0.0, 1.0), 0.24 * (1.0 - step(surfBackY, px.y)));
@@ -1079,12 +1083,12 @@
       const tone = st.accentTone || 'cobalt';
       const activeCols =
         tone === 'mono'
-          ? isDark ? ['#71717A', '#A1A1AA', '#E4E4E7'] : ['#3F3F46', '#52525B', '#71717A']
+          ? isDark ? ['#A1A1AA', '#D4D4D8', '#F4F4F5'] : ['#71717A', '#52525B', '#27272A']
           : tone === 'amber'
             ? isDark ? ['#B45309', '#D97706', '#FBBF24'] : ['#92400E', '#B45309', '#D97706']
             : tone === 'iris'
               ? isDark ? ['#6D28D9', '#8B5CF6', '#C4B5FD'] : ['#5B21B6', '#7C3AED', '#9333EA']
-              : [isDark ? '#2A6EE8' : '#1D4ED8', isDark ? '#3186FF' : '#2563EB', isDark ? '#5CC6FC' : '#0284C7'];
+              : isDark ? ['#38BDF8', '#5EEAD4', '#BAE6FD'] : ['#0EA5E9', '#38BDF8', '#14B8A6'];
       const majorSpecs = [
         { frac: 0.25, label: formatTickTokens(maxTok * 0.25), activeCol: activeCols[0] },
         { frac: 0.5, label: formatTickTokens(maxTok * 0.5), activeCol: activeCols[1] },
@@ -1139,18 +1143,18 @@
       g = ctx.createLinearGradient(TUBE_X - TUBE_IN_R, 0, TUBE_X + TUBE_IN_R, 0);
       const edgeL =
         tone === 'mono'
-          ? 'rgba(63, 63, 70, 0.30)'
+          ? 'rgba(113, 113, 122, 0.24)'
           : tone === 'amber'
             ? 'rgba(146, 64, 14, 0.30)'
             : tone === 'iris'
               ? 'rgba(91, 33, 182, 0.30)'
-              : 'rgba(30, 64, 175, 0.32)';
-      const edgeD = tone === 'mono' ? 'rgba(24, 24, 27, 0.58)' : 'rgba(15, 23, 58, 0.58)';
+              : 'rgba(14, 165, 233, 0.24)';
+      const edgeD = tone === 'mono' ? 'rgba(39, 39, 42, 0.54)' : 'rgba(12, 74, 110, 0.52)';
       g.addColorStop(0.0, isDark ? edgeD : edgeL);
       g.addColorStop(0.24, 'rgba(255, 255, 255, 0.08)');
       g.addColorStop(0.5, isDark ? (tone === 'mono' ? 'rgba(228, 228, 231, 0.14)' : 'rgba(168, 220, 255, 0.14)') : 'rgba(255, 255, 255, 0.22)');
-      g.addColorStop(0.82, isDark ? (tone === 'mono' ? 'rgba(24, 24, 27, 0.38)' : 'rgba(15, 23, 58, 0.38)') : (tone === 'cobalt' ? 'rgba(30, 64, 175, 0.20)' : edgeL));
-      g.addColorStop(1.0, isDark ? (tone === 'mono' ? 'rgba(24, 24, 27, 0.64)' : 'rgba(15, 23, 58, 0.64)') : (tone === 'cobalt' ? 'rgba(30, 64, 175, 0.34)' : edgeL));
+      g.addColorStop(0.82, isDark ? (tone === 'mono' ? 'rgba(39, 39, 42, 0.36)' : 'rgba(12, 74, 110, 0.34)') : (tone === 'cobalt' ? 'rgba(14, 165, 233, 0.16)' : edgeL));
+      g.addColorStop(1.0, isDark ? (tone === 'mono' ? 'rgba(39, 39, 42, 0.60)' : 'rgba(12, 74, 110, 0.56)') : (tone === 'cobalt' ? 'rgba(14, 165, 233, 0.26)' : edgeL));
       gradCache.set(key, g);
       return g;
     };
@@ -1162,12 +1166,12 @@
       g = ctx.createLinearGradient(TUBE_X - TUBE_OUT_R, 0, TUBE_X + TUBE_OUT_R, 0);
       const rim =
         tone === 'mono'
-          ? 'rgba(82, 82, 91, 0.28)'
+          ? 'rgba(113, 113, 122, 0.22)'
           : tone === 'amber'
             ? 'rgba(146, 64, 14, 0.26)'
             : tone === 'iris'
               ? 'rgba(91, 33, 182, 0.26)'
-              : 'rgba(30, 64, 175, 0.28)';
+              : 'rgba(56, 189, 248, 0.24)';
       const mid = tone === 'mono' ? 'rgba(244, 244, 245, 0.34)' : tone === 'amber' ? 'rgba(254, 243, 199, 0.32)' : 'rgba(224, 235, 250, 0.36)';
       g.addColorStop(0.0, rim);
       g.addColorStop(0.14, mid);
@@ -1203,16 +1207,14 @@
         const stops = isCrit
           ? (isDark ? [[0, 'rgba(92, 37, 9, 0.92)'], [0.38, 'rgba(189, 84, 19, 0.90)'], [0.75, 'rgba(241, 153, 18, 0.90)'], [1, 'rgba(254, 213, 79, 0.90)']] : [[0, 'rgba(124, 58, 237, 0.94)'], [0.52, 'rgba(234, 88, 12, 0.93)'], [1, 'rgba(245, 158, 11, 0.94)']])
           : tone === 'mono'
-            ? (isDark ? [[0, 'rgba(24, 24, 27, 0.92)'], [0.45, 'rgba(82, 82, 91, 0.90)'], [1, 'rgba(212, 212, 216, 0.90)']] : [[0, 'rgba(39, 39, 42, 0.94)'], [0.52, 'rgba(82, 82, 91, 0.93)'], [1, 'rgba(113, 113, 122, 0.94)']])
+            ? (isDark ? [[0, 'rgba(63, 63, 70, 0.90)'], [0.50, 'rgba(113, 113, 122, 0.88)'], [1, 'rgba(212, 212, 216, 0.90)']] : [[0, 'rgba(113, 113, 122, 0.84)'], [0.52, 'rgba(161, 161, 170, 0.82)'], [1, 'rgba(228, 228, 231, 0.88)']])
             : tone === 'amber'
               ? (isDark ? [[0, 'rgba(69, 26, 3, 0.92)'], [0.45, 'rgba(180, 83, 9, 0.90)'], [1, 'rgba(251, 191, 36, 0.90)']] : [[0, 'rgba(146, 64, 14, 0.94)'], [0.52, 'rgba(217, 119, 6, 0.93)'], [1, 'rgba(245, 158, 11, 0.94)']])
               : tone === 'iris'
                 ? (isDark ? [[0, 'rgba(46, 16, 101, 0.92)'], [0.45, 'rgba(109, 40, 217, 0.90)'], [1, 'rgba(196, 181, 253, 0.90)']] : [[0, 'rgba(91, 33, 182, 0.94)'], [0.52, 'rgba(124, 58, 237, 0.93)'], [1, 'rgba(168, 85, 247, 0.94)']])
                 : isDark
-                  ? [[0, 'rgba(15, 23, 58, 0.92)'], [0.36, isClaude ? 'rgba(32, 72, 180, 0.90)' : 'rgba(27, 73, 178, 0.90)'], [0.74, isClaude ? 'rgba(64, 132, 252, 0.90)' : 'rgba(49, 134, 255, 0.90)'], [1, 'rgba(92, 198, 252, 0.90)']]
-                  : snap.fill >= 0.72
-                    ? [[0, '#1D4ED8'], [0.55, '#4F46E5'], [1, '#7C3AED']]
-                    : [[0, 'rgba(29, 78, 216, 0.94)'], [0.52, isClaude ? 'rgba(59, 102, 228, 0.93)' : 'rgba(37, 99, 235, 0.93)'], [1, 'rgba(2, 132, 199, 0.94)']];
+                  ? [[0, 'rgba(14, 116, 144, 0.90)'], [0.48, 'rgba(56, 189, 248, 0.88)'], [1, 'rgba(94, 234, 212, 0.90)']]
+                  : [[0, 'rgba(56, 189, 248, 0.90)'], [0.52, 'rgba(94, 234, 212, 0.88)'], [1, 'rgba(186, 230, 253, 0.92)']];
         for (const [o, c] of stops) liqGrad.addColorStop(o, c);
         traceCapsuleColumn(ctx, TUBE_X, TUBE_IN_R, surfY - slope, surfY + slope, FLOOR_IN, RC_IN);
         ctx.fillStyle = liqGrad; ctx.fill();
