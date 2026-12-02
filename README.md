@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/Base-Obsidian%20Prism%20v1.0.9--beta.1-0ea5e9?style=flat-square" alt="Base Version" />
   <img src="https://img.shields.io/badge/Theme-Codex%20Minimal%20%7C%20Glacier%20%7C%20Mono%20%7C%20Iris%20%7C%20Amber-18181b?style=flat-square" alt="Dynamic Themes" />
   <img src="https://img.shields.io/badge/Mascots-5%20Retina%20Anime%20Chibi%20(60fps)-e11d48?style=flat-square" alt="Anime Chibi Mascots" />
+  <img src="https://img.shields.io/badge/QQ%20%E4%BA%A4%E6%B5%81%E7%BE%A4-1124198783-12b7f5?style=flat-square" alt="QQ Group 1124198783" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-2563eb?style=flat-square" alt="License: GPL-3.0" /></a>
 </p>
@@ -29,10 +30,10 @@
 | 亮点模块 | 定制升级说明 |
 | :--- | :--- |
 | **🎨 一键「Codex 极简」模式** | 1:1 复刻 OpenAI Codex 桌面端柔雾灰外壳 `#F7F7F8` + 纯白圆角悬浮画布 `#FFFFFF` + 柔灰圆角选中胶囊 + 22px 轻盈悬浮输入框 + 圆形发送/停止按钮（完整支持深浅模式） |
-| **📏 左侧精密刻度标尺导航** | 将原生会话导航重绘为 Codex 同款极简水平刻度尺：全员 `2px` 左对齐细线，指针划过触发丝滑对称高斯波浪伸展，仅当前唯一峰值线加深高亮，零错位、零抖动 |
+| **📏 左侧精密刻度标尺导航** | 将原生会话导航重绘为 Codex 同款极简水平刻度尺：全员 `2px` 左对齐细线，指针划过触发丝滑对称高斯波浪伸展，仅当前唯一峰值线加深高亮；可在 **设置 → 交互** 随时切回原生圆点 |
 | **🎀 五位高清非像素 Q 版桌宠** | 内置 **DeepSeek 大肥鱼 / Gemini 哈基米 / Claude 小克 / Codex 白龙娘 / 豆包** 五位 Retina 透明立绘（纯本地内嵌，零外网请求），60fps 弹性动画 + 自动防溢出毛玻璃互动气泡 |
 | **🎭 现代 60fps 五宠选角舞台** | 彻底移除旧版暗黑像素酒馆与迷你小蟹脚，重构为 5 列自适应现代光影展示台 + 圆形头像卡片 + 四枚快捷预设（`双宠经典 / 四宠同台 / 五宠全员 / 全员休息`） |
-| **🧪 动态主题配色 & 3D 液体试管** | 支持 `Codex 极简 / 冰川浅蓝 / 极简黑白灰 / 清透靛紫 / 柔暖琥珀` 自由切换，侧栏、行内代码、气泡、6px 圆润进度条弹窗与 3D 液体试管全界面动态联动 |
+| **🌊 双列水波液位卡片 & 3D 试管** | 弹窗配额升级为 **2 列清透双层水波液位卡片**（充裕/偏紧/偏低及全主题动态色阶 + 悬停水波加速），可在 **设置 → 模块** 随时一键切回 **极简长条**，绝不写死 |
 | **🧩 `custom.css` 安全热加载** | 支持在本地插件目录放置个人 `custom.css` 自动热编译生效，升级插件时零覆盖 |
 
 ---
@@ -81,15 +82,16 @@
 
 ---
 
-## 📏 4. 1:1 Codex 精密左侧刻度标尺导航 & 3D 液体试管弹窗
+## 📏 4. 可切换精密左侧刻度标尺 & 双列水波液位卡片弹窗
 
-- **1:1 精密左侧刻度标尺导航**：
+- **1:1 精密左侧刻度标尺导航（支持随时切回原生圆点）**：
   - 将对话左侧锚点列表重塑为无外框、纯左对齐的极简水平刻度尺（每条刻度均匀 `2px` 细线、默认 `6px` 浅灰 `#C9C9CF`，间距克制精准）；
-  - 鼠标移入时触发基于指针距离的连续平滑高斯波浪（`6 → 7 → 12 → 22 → 28px`），**仅指针正对的唯一峰值线**转为深黑 `#171717`（非 Codex 主题则平滑跟随当前强调色），其余邻近刻度保持柔和浅灰，搭配原生预览气泡实现丝滑长对话跳转。
-- **美化底部实时遥测条 & 3D 液体试管弹窗**：
-  - 完整保留 `5h / 周额度`、`tok/s` 吞吐速率、缓存命中率与上下文进度环（在 **设置 → 外观 → 底栏配额显示** 可随时切换「紧凑单槽」或「双槽同时显示」）；
-  - Shadow DOM 弹窗统一采用 `Noto Sans SC` + `Cascadia Code` 字体、加宽至 `436px` 彻底消除右侧裁切，重绘 **6px 扁平圆润进度条** 与苹果风格分段控件；
-  - WebGL2 与 2D 兜底 3D 试管液柱自然跟随当前强调色（即使在 `Codex 极简` 模式下也保持清透冰川水蓝，不再发灰发脏）。
+  - 鼠标移入时触发基于指针距离的连续平滑高斯波浪（`6 → 7 → 12 → 22 → 28px`），**仅指针正对的唯一峰值线**转为深黑 `#171717`（非 Codex 主题则平滑跟随当前强调色），其余邻近刻度保持柔和浅灰；
+  - 可随时在 **设置 → 交互 → 左侧对话导航样式**（`navStyle`）中一键切换 **「刻度标尺」** 或 **「原生圆点」**。
+- **美化底部实时遥测条、双列水波液位卡片 & 3D 液体试管弹窗**：
+  - 完整保留 `5h / 周额度`、`tok/s` 吞吐速率、缓存命中率与上下文进度环（在 **设置 → 模块 → 底栏配额显示** 可随时切换「紧凑单槽」或「双槽同时显示」）；
+  - **可切换额度进度条样式（`quotaBarStyle`）**：在 **设置 → 模块 → 额度进度条样式** 中支持 **「水波卡片」**（默认 · 双列清透双层反向正弦水波液位卡片，充裕冰川青 / 偏紧暖琥珀 / 偏低珊瑚红及全主题色阶自动联动）与 **「极简长条」**（经典 `6px` 扁平圆润条）实时无刷新切换；
+  - 弹窗加宽至 `452px` 彻底消除右侧裁切，上方上下文三段进度条支持柔光扫射与悬停单段聚焦，左侧 WebGL2 / 2D 3D 试管液柱自然跟随当前强调色。
 
 ---
 
@@ -150,6 +152,20 @@ node tools/install-plugin.cjs --uninstall
 | [src/compiler/ch1-bundle.cjs](./src/compiler/ch1-bundle.cjs) & [custom.css.example](./custom.css.example) | 用户 `custom.css` 安全热加载编译器与示例模板 |
 | [src/config/schema.cjs](./src/config/schema.cjs)、[ui-runtime.js](./ui-runtime.js) & [config.example.json](./config.example.json) | 五宠配置协议（`penta` / `r:[ckdwb0-5]`）、`codex` 主题枚举与开箱默认预设 |
 | [assets/chibi/](./assets/chibi/) | 五位高清透明底 Q 版角色原始 PNG 立绘素材（`whale` / `cat` / `clawd` / `dragon` / `doubao`） |
+
+---
+
+## 💬 AI 技术交流群（QQ 群：1124198783）
+
+欢迎加入 **AI 技术交流群** 交流主题配置、Q 版桌宠定制、Antigravity 使用技巧与 AI 开发实战，有任何视觉建议或 Bug 反馈都可以在群里直接沟通：
+
+<div align="center">
+
+**QQ 群号：`1124198783`**
+
+<img src="assets/qq-group-1124198783.jpg" width="240" alt="AI技术交流群 QQ群号 1124198783" />
+
+</div>
 
 ---
 

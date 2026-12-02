@@ -179,6 +179,8 @@
     thoughtView: mkSp(['immersive', 'bilingual']),
     telemetryModule: S_AUTO,
     telemetryQuotaMode: mkSp(['compact', 'both']),
+    quotaBarStyle: mkSp(['wave', 'bar']),
+    navStyle: mkSp(['ruler', 'native']),
     effortSliderModule: S_AUTO,
     effortMemory: S_ON,
     periodicModelPicker: mkSp(['standard', 'keyboard3d', 'off'], null, { on: 'standard', '2d': 'standard', '3d': 'keyboard3d', lowpower: 'standard', true: 'standard', false: 'off' }),
@@ -2569,6 +2571,7 @@
             RS('placeholderStyle', [['studio', 'Studio'], ['host', U('optPlaceholderHost')]], 'Placeholder'),
             RS('smoothCaret', onOff),
             RS('scrollBottomMotion', [['smooth', U('optScrollBottomSmooth', 'Glide')], ['instant', U('optScrollBottomInstant', 'Instant')]], 'ScrollBottom'),
+            RS('navStyle', [['ruler', U('optNavStyleRuler', '刻度标尺')], ['native', U('optNavStyleNative', '原生圆点')]]),
             R('contextMenu', 'rowContextMenuTitle', 'rowContextMenuDesc', onOff),
             RS('codeFont', [['default', U('optFontDefault')], ['jetbrains', 'JetBrains Mono'], ['cascadia', 'Cascadia Code'], ['sfmono', U('optFontSfmono', 'SF Mono')]]),
             RS('codeLigatures', onOff),
@@ -2585,6 +2588,7 @@
             RS('thoughtTrigger', [['preload', U('optTriggerPreload')], ['expand', U('optTriggerExpand')]]),
             RS('thoughtView', [['immersive', U('optThoughtImmersive')], ['bilingual', U('optThoughtBilingual')]]),
             RS('telemetryModule', autoOnOff, 'Telemetry'),
+            RS('quotaBarStyle', [['wave', U('optQuotaBarWave', '水波卡片')], ['bar', U('optQuotaBarBar', '极简长条')]]),
             RS('effortSliderModule', autoOnOff, 'EffortSlider'),
             RS('effortMemory', onOffStr, 'EffortMemory'),
             RS('periodicModelPicker', [['off', U('optPeriodicOff', 'Off')], ['standard', U('optPeriodicStandard', 'Standard 2D')], ['keyboard3d', U('optPeriodic3d', '3D Keyboard')]], 'PeriodicPicker'),
@@ -2606,9 +2610,9 @@
 
           const groups = [
             { id: 'appearance', title: U('grpAppearance'), keys: ['palette', 'lightPreset', 'darkAuraStyle', 'accentTone', 'cornerStyle', 'ambientIntensity', 'darkAura', 'motionLevel', 'targetFps', 'homeLayout', 'homeRipple', 'convRipple', 'logoInk', 'language', 'hostLocalization'] },
-            { id: 'interaction', title: U('grpInteraction'), keys: ['composerRestyle', 'placeholderStyle', 'smoothCaret', 'scrollBottomMotion', 'contextMenu', 'codeFont', 'codeLigatures', 'mascot', 'sidebarRestyle', 'sidebarCompact', 'sidebarNavFold'] },
+            { id: 'interaction', title: U('grpInteraction'), keys: ['composerRestyle', 'placeholderStyle', 'smoothCaret', 'scrollBottomMotion', 'navStyle', 'contextMenu', 'codeFont', 'codeLigatures', 'mascot', 'sidebarRestyle', 'sidebarCompact', 'sidebarNavFold'] },
             { id: 'thought', title: U('grpThought'), keys: ['thoughtTranslate', 'thoughtTrigger', 'thoughtView'] },
-            { id: 'modules', title: U('groupModules'), keys: ['telemetryModule', 'effortSliderModule', 'effortMemory', 'periodicModelPicker', 'omniModule', 'linkTarget'] },
+            { id: 'modules', title: U('groupModules'), keys: ['telemetryModule', 'quotaBarStyle', 'effortSliderModule', 'effortMemory', 'periodicModelPicker', 'omniModule', 'linkTarget'] },
             { id: 'beta', title: U('grpBeta'), keys: ['sidebarStudio'] },
           ];
 

@@ -21,11 +21,12 @@ Summary of modifications (2026-12-01 ~ 2026-12-02):
     typography (`Noto Sans SC` + `Cascadia Code`), and added auto-wrapping
     glassmorphic chibi speech bubbles.
   - `pulse-vial-bridge.js`, `vial-core.js`: Unified Shadow DOM popover styling
-    (widened to `436px` to prevent clipping, 6px flat rounded bars, clean
-    typography, segmented tabs) and WebGL2/2D vial liquid shaders & glass rims
-    to dynamically track the active accent tone (`cobalt` glacier-mint, `mono`
-    frosted silver-gray, `iris`, `amber`), preserving vibrant accent vials in
-    `Codex Minimal` mode.
+    (widened to `452px` to prevent clipping, dual-mode switchable `quotaBarStyle`
+    with 2-column translucent dual-sine-wave liquid cards or compact 6px minimal
+    horizontal bars, harmonious 3-segment context energy ribbon, clean typography,
+    segmented tabs) and WebGL2/2D vial liquid shaders & glass rims to dynamically
+    track the active accent tone (`cobalt`, `mono`, `iris`, `amber`) and quota
+    warning states, preserving vibrant accent vials in `Codex Minimal` mode.
   - `dual-mascot-rig.js`, `assets/chibi/*.png`: Replaced pixel-art companions
     with five high-resolution matted anime chibi character sprites (DeepSeek
     whale maid, Gemini starry catgirl, Claude scholar girl, Codex white dragon

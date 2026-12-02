@@ -1252,6 +1252,7 @@ return true;
           const flushWave = () => {
             waveRaf = 0;
             if (!insideRail || isDead()) return;
+            if (doc?.documentElement?.getAttribute?.('data-ag-cs-nav-style') === 'native') { clearWave(); return; }
             if (!cachedItems.length) refreshMetrics();
             let bestIdx = -1;
             let bestDy = 18;
