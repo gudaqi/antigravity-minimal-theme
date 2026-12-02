@@ -169,7 +169,7 @@
     codeFont: mkSp(['default', 'jetbrains', 'cascadia', 'sfmono', 'custom']),
     codeFontCustom: S_STR,
     codeLigatures: S_F,
-    mascot: mkSp(['crab', 'minis', 'quad', 'quad-minis', 'off'], null, { dual: 'crab' }),
+    mascot: mkSp(['crab', 'minis', 'quad', 'quad-minis', 'penta', 'off'], null, { dual: 'crab' }),
     sidebarRestyle: S_T,
     sidebarCompact: S_F,
     sidebarNavFold: mkSp(['off', 'on']),
@@ -209,24 +209,25 @@
       .replace(/\b(?:sk|rk|pk|ak|AIza)[A-Za-z0-9_\-]{10,}\b/g, '[REDACTED]')
       .replace(/\bBearer\s+[A-Za-z0-9._\-]{10,}\b/gi, 'Bearer [REDACTED]');
 
-  const MASCOT_SPECIES = O.freeze(['c', 'k', 'd', 'w']);
+  const MASCOT_SPECIES = O.freeze(['c', 'k', 'd', 'w', 'b']);
   const MASCOT_PRESETS = O.freeze({
-    off: O.freeze({ c: 0, k: 0, d: 0, w: 0, minis: false }),
-    crab: O.freeze({ c: 1, k: 1, d: 0, w: 0, minis: false }),
-    dual: O.freeze({ c: 1, k: 1, d: 0, w: 0, minis: false }),
-    minis: O.freeze({ c: 1, k: 1, d: 0, w: 0, minis: false }),
-    quad: O.freeze({ c: 1, k: 1, d: 1, w: 1, minis: false }),
-    'quad-minis': O.freeze({ c: 1, k: 1, d: 1, w: 1, minis: false }),
+    off: O.freeze({ c: 0, k: 0, d: 0, w: 0, b: 0, minis: false }),
+    crab: O.freeze({ c: 1, k: 1, d: 0, w: 0, b: 0, minis: false }),
+    dual: O.freeze({ c: 1, k: 1, d: 0, w: 0, b: 0, minis: false }),
+    minis: O.freeze({ c: 1, k: 1, d: 0, w: 0, b: 0, minis: false }),
+    quad: O.freeze({ c: 1, k: 1, d: 1, w: 1, b: 0, minis: false }),
+    'quad-minis': O.freeze({ c: 1, k: 1, d: 1, w: 1, b: 0, minis: false }),
+    penta: O.freeze({ c: 1, k: 1, d: 1, w: 1, b: 1, minis: false }),
   });
 
   const parseMascotSpec = (raw) => {
-    if (raw === false) return { c: 0, k: 0, d: 0, w: 0, minis: false };
+    if (raw === false) return { c: 0, k: 0, d: 0, w: 0, b: 0, minis: false };
     if (typeof raw !== 'string') return null;
     if (hasOwn(MASCOT_PRESETS, raw)) return { ...MASCOT_PRESETS[raw] };
     if (!raw.startsWith('r:') || raw.length <= 2) return null;
-    const m = /^r:(?:([ckdw][0-4](?:,[ckdw][0-4])*)?(\+m)?)$/.exec(raw);
+    const m = /^r:(?:([ckdwb][0-5](?:,[ckdwb][0-5])*)?(\+m)?)$/.exec(raw);
     if (!m) return null;
-    const out = { c: 0, k: 0, d: 0, w: 0, minis: false };
+    const out = { c: 0, k: 0, d: 0, w: 0, b: 0, minis: false };
     const seen = new Set();
     let rawTotal = 0;
     let total = 0;
@@ -234,7 +235,7 @@
       for (const tok of m[1].split(',')) {
         const sp = tok[0];
         const cnt = Number(tok.slice(1));
-        if (seen.has(sp) || !Number.isInteger(cnt) || cnt < 0 || cnt > 4) return null;
+        if (seen.has(sp) || !Number.isInteger(cnt) || cnt < 0 || cnt > 5) return null;
         seen.add(sp);
         rawTotal += cnt;
         const clamped = cnt > 0 ? 1 : 0;
@@ -242,22 +243,23 @@
         total += clamped;
       }
     }
-    return rawTotal > 6 || total > 4 ? null : out;
+    return rawTotal > 7 || total > 5 ? null : out;
   };
 
   const encodeMascotSpec = (spec) => {
     const src = isObj(spec) ? spec : {};
-    const counts = { c: 0, k: 0, d: 0, w: 0 };
-    let rem = 4;
+    const counts = { c: 0, k: 0, d: 0, w: 0, b: 0 };
+    let rem = 5;
     for (const sp of MASCOT_SPECIES) {
       const n = Math.max(0, Math.min(1, Math.min(rem, Number(src[sp]) > 0 ? 1 : 0)));
       counts[sp] = n;
       rem -= n;
     }
-    const total = counts.c + counts.k + counts.d + counts.w;
+    const total = counts.c + counts.k + counts.d + counts.w + counts.b;
     if (total === 0) return 'off';
-    if (counts.c === 1 && counts.k === 1 && counts.d === 0 && counts.w === 0) return 'crab';
-    if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1) return 'quad';
+    if (counts.c === 1 && counts.k === 1 && counts.d === 0 && counts.w === 0 && counts.b === 0) return 'crab';
+    if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1 && counts.b === 0) return 'quad';
+    if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1 && counts.b === 1) return 'penta';
     const parts = [];
     for (const sp of MASCOT_SPECIES) if (counts[sp] > 0) parts.push(sp + counts[sp]);
     return 'r:' + parts.join(',');
@@ -531,12 +533,13 @@
     ctx.restore();
   };
 
-  // 现代高清 60fps Q 版动漫选角舞台（4 主宠均分，零迷你蟹，关闭即回收显存）
+  // 现代高清 60fps Q 版动漫选角舞台（5 主宠均分，零迷你蟹，关闭即回收显存）
   const STAGE_SLOTS = O.freeze([
-    { key: 'c', toggleId: 'c', kind: 'clawd', cx: 98, i18nKey: 'mascotSpeciesCrab', fb: 'Claude 小克', hex: '#EA580C', rayA: '249,115,22', rayB: '251,146,60', cheerPose: 'happy', cheerSym: 'spark', greet: '小克报道！' },
-    { key: 'k', toggleId: 'k', kind: 'cat', cx: 246, i18nKey: 'mascotSpeciesCat', fb: 'Gemini 哈基米', hex: '#8B5CF6', rayA: '139,92,246', rayB: '167,139,250', cheerPose: 'happy', cheerSym: 'heart', greet: '哈基米登场~' },
-    { key: 'd', toggleId: 'd', kind: 'dragon', cx: 394, i18nKey: 'mascotSpeciesDragon', fb: 'Codex 白龙娘', hex: '#0EA5E9', rayA: '14,165,233', rayB: '56,189,248', cheerPose: 'dragonFlame', cheerSym: 'spark', greet: '白龙娘在此✨' },
-    { key: 'w', toggleId: 'w', kind: 'whale', cx: 542, i18nKey: 'mascotSpeciesWhale', fb: 'DeepSeek 大肥鱼', hex: '#2563EB', rayA: '37,99,235', rayB: '56,189,248', cheerPose: 'whaleSpout', cheerSym: 'spark', greet: '大肥鱼游来啦~' },
+    { key: 'c', toggleId: 'c', kind: 'clawd', cx: 74, i18nKey: 'mascotSpeciesCrab', fb: 'Claude 小克', hex: '#EA580C', rayA: '249,115,22', rayB: '251,146,60', cheerPose: 'happy', cheerSym: 'spark', greet: '小克报道！' },
+    { key: 'k', toggleId: 'k', kind: 'cat', cx: 197, i18nKey: 'mascotSpeciesCat', fb: 'Gemini 哈基米', hex: '#8B5CF6', rayA: '139,92,246', rayB: '167,139,250', cheerPose: 'happy', cheerSym: 'heart', greet: '哈基米登场~' },
+    { key: 'd', toggleId: 'd', kind: 'dragon', cx: 320, i18nKey: 'mascotSpeciesDragon', fb: 'Codex 白龙娘', hex: '#0EA5E9', rayA: '14,165,233', rayB: '56,189,248', cheerPose: 'dragonFlame', cheerSym: 'spark', greet: '白龙娘在此✨' },
+    { key: 'w', toggleId: 'w', kind: 'whale', cx: 443, i18nKey: 'mascotSpeciesWhale', fb: 'DeepSeek 大肥鱼', hex: '#2563EB', rayA: '37,99,235', rayB: '56,189,248', cheerPose: 'whaleSpout', cheerSym: 'spark', greet: '大肥鱼游来啦~' },
+    { key: 'b', toggleId: 'b', kind: 'doubao', cx: 566, i18nKey: 'mascotSpeciesDoubao', fb: '豆包', hex: '#E11D48', rayA: '225,29,72', rayB: '251,113,133', cheerPose: 'happy', cheerSym: 'spark', greet: '最权威的豆包来啦！' },
   ]);
 
   const createMascotCastingStage = ({
@@ -676,14 +679,14 @@
     let canvas = createStageCanvas();
     ap(stageFrame, canvas);
 
-    // 3. 四位 Q 版萌娘名牌开关卡片（4 列均分与舞台 4 人一一对齐）
+    // 3. 五位 Q 版萌娘名牌开关卡片（5 列均分与舞台 5 人一一对齐）
     const dockGrid = mk('div');
     sa(dockGrid, 'data-ag-stage-dock', '1');
     if (dockGrid.style) {
       O.assign(dockGrid.style, {
         display: 'grid',
-        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-        gap: '8px',
+        gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+        gap: '6px',
       });
     }
 
@@ -741,7 +744,7 @@
     const dockRefs = {};
     const presetBtns = [];
 
-    const readRoster = () => parseMascotSpec(getCurMascot()) || { c: 1, k: 1, d: 0, w: 0, minis: false };
+    const readRoster = () => parseMascotSpec(getCurMascot()) || { c: 1, k: 1, d: 0, w: 0, b: 0, minis: false };
     const slotCountOf = (r, key) => (r[key] > 0 ? 1 : 0);
 
     const triggerSlotAnim = (idx, kind, now = nowMs()) => {
@@ -770,7 +773,7 @@
       const prevR = readRoster();
       const sanitized = { ...(nextRoster || {}), minis: false };
       const encoded = encodeMascotSpec(sanitized);
-      const cleanNext = parseMascotSpec(encoded) || { c: 0, k: 0, d: 0, w: 0, minis: false };
+      const cleanNext = parseMascotSpec(encoded) || { c: 0, k: 0, d: 0, w: 0, b: 0, minis: false };
       const now = nowMs();
       STAGE_SLOTS.forEach((sl, idx) => {
         const before = slotCountOf(prevR, sl.key);
@@ -805,8 +808,8 @@
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '6px',
-          padding: '9px 8px 8px',
+          gap: '5px',
+          padding: '8px 4px 7px',
           borderRadius: '12px',
           border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.22))',
           background: 'var(--ag-cs-surface-2, rgba(148,163,184,0.05))',
@@ -900,25 +903,25 @@
       ap(dockGrid, btn);
     });
 
-    // 底部 3 枚快捷预设胶囊（去掉“四宠+三蟹”）
-    const STAGE_PRESETS = [['crab', 'mascotStagePresetDual', 'Classic Dual'], ['quad', 'mascotStagePresetQuad', 'All Four'], ['off', 'mascotStagePresetOff', 'All Resting']];
+    // 底部 4 枚快捷预设胶囊（双宠 / 四宠 / 五宠全员 / 全员休息）
+    const STAGE_PRESETS = [['crab', 'mascotStagePresetDual', 'Classic Dual'], ['quad', 'mascotStagePresetQuad', 'All Four'], ['penta', 'mascotStagePresetPenta', 'All Five'], ['off', 'mascotStagePresetOff', 'All Resting']];
     for (const [val, i18nKey, fb] of STAGE_PRESETS) {
       const pb = mk('button', BTN); pb.type = 'button'; sa(pb, 'data-ag-stage-preset', val);
       if (pb.style) O.assign(pb.style, { padding: '5px 12px', fontSize: '11.5px', fontWeight: '600', borderRadius: '999px', border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.28))', cursor: 'pointer', flex: '1 1 auto', textAlign: 'center', transition: 'border-color 140ms ease, background 140ms ease' });
-      pb.addEventListener('click', (ev) => { ev?.stopPropagation?.(); applyRosterChange(parseMascotSpec(val) || { c: 0, k: 0, d: 0, w: 0, minis: false }, ev); });
+      pb.addEventListener('click', (ev) => { ev?.stopPropagation?.(); applyRosterChange(parseMascotSpec(val) || { c: 0, k: 0, d: 0, w: 0, b: 0, minis: false }, ev); });
       presetBtns.push({ btn: pb, val, i18nKey, fb }); ap(presetRow, pb);
     }
 
     // 同步舞台文案与开关态
     const syncStageControls = () => {
-      const l = getLang(), u = uiText(l) || {}, r = readRoster(), encoded = encodeMascotSpec(r), total = r.c + r.k + r.d + r.w;
+      const l = getLang(), u = uiText(l) || {}, r = readRoster(), encoded = encodeMascotSpec(r), total = r.c + r.k + r.d + r.w + r.b;
       sa(view, 'data-mascot-val', encoded);
       backBtn.textContent = `← ${u.mascotStageBackBtn || 'Back to Settings'}`;
       titleEl.textContent = u.mascotStageTitle || 'Mascot Casting Stage';
       hintEl.textContent = u.mascotStageHint || 'Click mascots on stage or cards below to toggle on/off; move pointer for smooth parallax';
-      countPill.textContent = String(u.mascotRosterCount || 'Main {n}/4').replace('{n}', String(total));
+      countPill.textContent = String(u.mascotRosterCount || 'Main {n}/5').replace('{n}', String(total));
       sa(countPill, 'data-total', total);
-      if (countPill.style) countPill.style.borderColor = total >= 4 ? 'var(--ag-cs-accent, #0ea5e9)' : 'var(--ag-cs-border, rgba(148,163,184,0.26))';
+      if (countPill.style) countPill.style.borderColor = total >= 5 ? 'var(--ag-cs-accent, #0ea5e9)' : 'var(--ag-cs-border, rgba(148,163,184,0.26))';
 
       for (const sl of STAGE_SLOTS) {
         const ref = dockRefs[sl.key];
@@ -1209,8 +1212,8 @@
         if (st.light > 0.03 && hasPoly) {
           ctx.save();
           if (!light) ctx.globalCompositeOperation = 'lighter';
-          const beamTopW = 18;
-          const beamBotW = 68;
+          const beamTopW = 16;
+          const beamBotW = 58;
           if (hasGrad) {
             const rayG = ctx.createLinearGradient(cx, 0, cx, floorY + 12);
             const topA = (light ? 0.16 : 0.24) * st.light;
@@ -1237,7 +1240,7 @@
           ctx.save();
           // 底座磨砂平台椭圆
           ctx.beginPath();
-          ctx.ellipse(cx, floorY + 4, 54, 15, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, floorY + 4, 48, 14, 0, 0, Math.PI * 2);
           ctx.fillStyle = light
             ? (cnt > 0 ? `rgba(${sl.rayA}, 0.10)` : 'rgba(148,163,184,0.10)')
             : (cnt > 0 ? `rgba(${sl.rayA}, 0.16)` : 'rgba(148,163,184,0.08)');
@@ -1314,7 +1317,7 @@
         ctx.scale(sqX * hoverScale, sqY * hoverScale);
 
         if (spriteImg && spriteImg.naturalWidth > 0 && spriteImg.naturalHeight > 0) {
-          const targetH = 148;
+          const targetH = 132;
           const aspect = spriteImg.naturalWidth / spriteImg.naturalHeight;
           const drawW = targetH * aspect;
           const drawH = targetH;
@@ -2151,12 +2154,12 @@
       const mRosterEl = qs(rootEl, '[data-ag-mascot-roster="1"]');
       if (mRosterEl) {
         const mCur = effVal('mascot', l);
-        const r = parseMascotSpec(mCur) || { c: 1, k: 1, d: 0, w: 0, minis: false };
-        const total = r.c + r.k + r.d + r.w;
+        const r = parseMascotSpec(mCur) || { c: 1, k: 1, d: 0, w: 0, b: 0, minis: false };
+        const total = r.c + r.k + r.d + r.w + r.b;
         sa(mRosterEl, 'data-mascot-val', encodeMascotSpec(r));
         const rCntEl = qs(mRosterEl, '[data-ag-mascot-summary-count]');
         if (rCntEl) {
-          const ct = String(u.mascotRosterCount || 'Main {n}/4').replace('{n}', String(total));
+          const ct = String(u.mascotRosterCount || 'Main {n}/5').replace('{n}', String(total));
           if (rCntEl[K_TC] !== ct) rCntEl[K_TC] = ct;
           sa(rCntEl, 'data-total', total);
         }
@@ -2172,6 +2175,7 @@
             ['k', '#8B5CF6', u.mascotSpeciesCat || 'Gemini 哈基米', r.k],
             ['d', '#0EA5E9', u.mascotSpeciesDragon || 'Codex 白龙娘', r.d],
             ['w', '#2563EB', u.mascotSpeciesWhale || 'DeepSeek 大肥鱼', r.w],
+            ['b', '#E11D48', u.mascotSpeciesDoubao || '豆包', r.b],
           ].filter((x) => x[3] > 0);
           const chipSig = `${spInfo.map((x) => x[0] + x[3]).join(',')}|${l}`;
           if (chipsEl.__agChipSig !== chipSig) {
@@ -2571,6 +2575,7 @@
             RS('mascot', [
               ['crab', U('optMascotCrab', 'Dual')],
               ['quad', U('optMascotQuad', 'Quad')],
+              ['penta', U('optMascotPenta', 'Penta')],
               ['off', U('optMascotOff', U('offLabel', 'Off'))],
             ]),
             RS('sidebarRestyle', onOff, 'Sidebar'),

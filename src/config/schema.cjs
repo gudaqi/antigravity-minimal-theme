@@ -20,11 +20,11 @@ const AUTO_ON_OFF_VALUES = Object.freeze(['auto', 'on', 'off']);
 function normalizeMascotConfigValue(raw) {
   if (typeof raw !== 'string') return null;
   if (raw === 'dual') return 'crab';
-  if (raw === 'off' || raw === 'crab' || raw === 'minis' || raw === 'quad' || raw === 'quad-minis') return raw;
+  if (raw === 'off' || raw === 'crab' || raw === 'minis' || raw === 'quad' || raw === 'quad-minis' || raw === 'penta') return raw;
   if (!raw.startsWith('r:') || raw.length <= 2) return null;
-  const m = /^r:(?:([ckdw][0-4](?:,[ckdw][0-4])*)?(\+m)?)$/.exec(raw);
+  const m = /^r:(?:([ckdwb][0-5](?:,[ckdwb][0-5])*)?(\+m)?)$/.exec(raw);
   if (!m) return null;
-  const counts = { c: 0, k: 0, d: 0, w: 0 };
+  const counts = { c: 0, k: 0, d: 0, w: 0, b: 0 };
   const seen = new Set();
   let rawTotal = 0;
   let total = 0;
@@ -32,7 +32,7 @@ function normalizeMascotConfigValue(raw) {
     for (const tok of m[1].split(',')) {
       const sp = tok[0];
       const cnt = Number(tok.slice(1));
-      if (seen.has(sp) || !Number.isInteger(cnt) || cnt < 0 || cnt > 4) return null;
+      if (seen.has(sp) || !Number.isInteger(cnt) || cnt < 0 || cnt > 5) return null;
       seen.add(sp);
       rawTotal += cnt;
       const clamped = cnt > 0 ? 1 : 0;
@@ -40,16 +40,16 @@ function normalizeMascotConfigValue(raw) {
       total += clamped;
     }
   }
-  if (rawTotal > 6 || total > 4) return null;
-  const minis = Boolean(m[2]);
-  if (total === 0 && !minis) return 'off';
-  if (counts.c === 1 && counts.k === 1 && counts.d === 0 && counts.w === 0) return minis ? 'minis' : 'crab';
-  if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1) return minis ? 'quad-minis' : 'quad';
+  if (rawTotal > 7 || total > 5) return null;
+  if (total === 0) return 'off';
+  if (counts.c === 1 && counts.k === 1 && counts.d === 0 && counts.w === 0 && counts.b === 0) return 'crab';
+  if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1 && counts.b === 0) return 'quad';
+  if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1 && counts.b === 1) return 'penta';
   const parts = [];
-  for (const sp of ['c', 'k', 'd', 'w']) {
+  for (const sp of ['c', 'k', 'd', 'w', 'b']) {
     if (counts[sp] > 0) parts.push(sp + counts[sp]);
   }
-  return 'r:' + parts.join(',') + (minis ? '+m' : '');
+  return 'r:' + parts.join(',');
 }
 
 // 声明式配置 Schema：保持字段顺序与历史 DEFAULT_CONFIG / VALIDATORS / config.example.json 100% 对齐
@@ -80,7 +80,7 @@ const CONFIG_SCHEMA = Object.freeze({
   composer: Object.freeze({ type: 'enum', values: ON_OFF_VALUES, default: 'on', aliasOf: 'composerRestyle' }),
   placeholderStyle: Object.freeze({ type: 'enum', values: Object.freeze(['studio', 'host']), default: 'studio', aliasPair: 'promptStyle', aliasKind: 'string' }),
   promptStyle: Object.freeze({ type: 'enum', values: Object.freeze(['studio', 'host']), default: 'studio', aliasOf: 'placeholderStyle' }),
-  mascot: Object.freeze({ type: 'enum', values: Object.freeze(['crab', 'minis', 'quad', 'quad-minis', 'dual', 'off']), default: 'quad', customValidate: normalizeMascotConfigValue }),
+  mascot: Object.freeze({ type: 'enum', values: Object.freeze(['crab', 'minis', 'quad', 'quad-minis', 'penta', 'dual', 'off']), default: 'penta', customValidate: normalizeMascotConfigValue }),
   logoInk: Object.freeze({ type: 'enum', values: Object.freeze(['accent', 'foreground']), default: 'accent' }),
   sidebarRestyle: Object.freeze({ type: 'boolean', default: true, aliasPair: 'sidebar', aliasKind: 'boolOnOff' }),
   sidebar: Object.freeze({ type: 'enum', values: ON_OFF_VALUES, default: 'on', aliasOf: 'sidebarRestyle' }),

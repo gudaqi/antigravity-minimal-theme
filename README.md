@@ -4,14 +4,14 @@
 
 # Antigravity Minimal Theme
 
-**清透极简 × 全主题动态配色 × 高清 Q 版动漫桌宠 — Google Antigravity 桌面端美化主题套件**
+**清透极简 × Codex 桌面端 1:1 复刻 × 五宠高清 Q 版动漫桌宠 — Google Antigravity 桌面端美化主题套件**
 
-**简体中文 (当前)** · [中文镜像文档](./docs/README.zh-CN.md) · [修改记录 (NOTICE)](./NOTICE) · [第三方开源致谢](./THIRD_PARTY_NOTICES.md)
+**简体中文 (当前)** · [中文精简版](./docs/README.zh-CN.md) · [修改记录 (NOTICE)](./NOTICE) · [第三方开源致谢](./THIRD_PARTY_NOTICES.md)
 
 <p>
   <img src="https://img.shields.io/badge/Base-Obsidian%20Prism%20v1.0.9--beta.1-0ea5e9?style=flat-square" alt="Base Version" />
-  <img src="https://img.shields.io/badge/Theme-Dynamic%20Glacier%20%7C%20Mono%20%7C%20Iris%20%7C%20Amber-38bdf8?style=flat-square" alt="Dynamic Themes" />
-  <img src="https://img.shields.io/badge/Mascots-4%20Retina%20Anime%20Chibi%20(60fps)-8b5cf6?style=flat-square" alt="Anime Chibi Mascots" />
+  <img src="https://img.shields.io/badge/Theme-Codex%20Minimal%20%7C%20Glacier%20%7C%20Mono%20%7C%20Iris%20%7C%20Amber-18181b?style=flat-square" alt="Dynamic Themes" />
+  <img src="https://img.shields.io/badge/Mascots-5%20Retina%20Anime%20Chibi%20(60fps)-e11d48?style=flat-square" alt="Anime Chibi Mascots" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-2563eb?style=flat-square" alt="License: GPL-3.0" /></a>
 </p>
@@ -20,43 +20,58 @@
 
 > **衍生声明与开源致谢（GPL-3.0）**
 >
-> 本仓库是面向 Google Antigravity 桌面端的社区定制衍生版，基于 [@RMvdesi](https://github.com/RMvdesi) 的开源项目 [Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)（`GPL-3.0-only`）深度重构视觉配色、Q 版桌宠体系、现代选角舞台与个人样式扩展而来（最近更新：`2026-12-02`）。本项目非原项目官方发布，完整开源许可与修改记录完整保留于 [LICENSE](./LICENSE)、[NOTICE](./NOTICE) 与 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+> 本仓库是面向 Google Antigravity 桌面端的社区定制衍生版，基于 [@RMvdesi](https://github.com/RMvdesi) 的开源项目 [Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)（`GPL-3.0-only`）深度重构视觉配色、Codex 极简模式、左侧精密刻度导航、五宠高清 Q 版桌宠体系、现代选角舞台与个人样式扩展而来（最近更新：`2026-12-02`）。本项目非原项目官方发布，完整开源许可与修改记录保留于 [LICENSE](./LICENSE)、[NOTICE](./NOTICE) 与 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
 
 ---
 
-## ✨ 核心特性与定制升级
+## ✨ 核心亮点总览
 
-### 1. 四位高清非像素 Q 版动漫桌宠 + 60fps 现代微交互
+| 亮点模块 | 定制升级说明 |
+| :--- | :--- |
+| **🎨 一键「Codex 极简」模式** | 1:1 复刻 OpenAI Codex 桌面端柔雾灰外壳 `#F7F7F8` + 纯白圆角悬浮画布 `#FFFFFF` + 柔灰圆角选中胶囊 + 22px 轻盈悬浮输入框 + 圆形发送/停止按钮（完整支持深浅模式） |
+| **📏 左侧精密刻度标尺导航** | 将原生会话导航重绘为 Codex 同款极简水平刻度尺：全员 `2px` 左对齐细线，指针划过触发丝滑对称高斯波浪伸展，仅当前唯一峰值线加深高亮，零错位、零抖动 |
+| **🎀 五位高清非像素 Q 版桌宠** | 内置 **DeepSeek 大肥鱼 / Gemini 哈基米 / Claude 小克 / Codex 白龙娘 / 豆包** 五位 Retina 透明立绘（纯本地内嵌，零外网请求），60fps 弹性动画 + 自动防溢出毛玻璃互动气泡 |
+| **🎭 现代 60fps 五宠选角舞台** | 彻底移除旧版暗黑像素酒馆与迷你小蟹脚，重构为 5 列自适应现代光影展示台 + 圆形头像卡片 + 四枚快捷预设（`双宠经典 / 四宠同台 / 五宠全员 / 全员休息`） |
+| **🧪 动态主题配色 & 3D 液体试管** | 支持 `Codex 极简 / 冰川浅蓝 / 极简黑白灰 / 清透靛紫 / 柔暖琥珀` 自由切换，侧栏、行内代码、气泡、6px 圆润进度条弹窗与 3D 液体试管全界面动态联动 |
+| **🧩 `custom.css` 安全热加载** | 支持在本地插件目录放置个人 `custom.css` 自动热编译生效，升级插件时零覆盖 |
 
-彻底告别旧版像素方块角色、像素道具与迷你小蟹脚，替换为四位 **Retina 高清透明底二次元 Q 版动漫角色**（纯本地 WebP Data URI 内嵌，零外网请求、零锯齿）：
+---
 
-| <img src="assets/chibi/whale.png" height="128" alt="DeepSeek 蓝色大肥鱼" /> | <img src="assets/chibi/cat.png" height="128" alt="Gemini 哈基米猫娘" /> | <img src="assets/chibi/clawd.png" height="128" alt="Claude 小克" /> | <img src="assets/chibi/dragon.png" height="128" alt="Codex 白龙娘" /> |
-| :---: | :---: | :---: | :---: |
-| **DeepSeek · 蓝色大肥鱼** | **Gemini · 哈基米猫娘** | **Claude · 小克** | **Codex · 白龙娘** |
-| 蓝发女仆发带 · 鲸尾蓝裙 | 星空渐紫长发 · 猫耳四芒星 | 橘红长发 · 向日葵黑丝带 · 小书 | 雪白长发 · 优雅白龙角 · 龙翼 |
+## 🎀 1. 五位高清非像素 Q 版动漫桌宠 + 60fps 现代微交互
 
-- **60fps 丝滑 Q 弹动画**：连续呼吸微缩放、流畅步行蹦跳、悬停轻浮倾头、打盹飘动矢量 `Zzz`、平滑矢量特效粒子（爱心 / 四芒星 / 汗滴），无低帧率像素抖动。
-- **全套现代微交互 & 毛玻璃中文气泡**：
-  - **鼠标悬停**：弹出角色专属毛玻璃名牌；
-  - **单击摸头**：触发 Q 弹果冻形变、爱心/星光粒子与随机趣味台词；
+彻底告别旧版像素方块角色、像素道具与迷你小蟹脚，替换为五位 **Retina 高清透明底二次元 Q 版动漫角色**（纯本地 WebP Data URI 内嵌，零外网请求、零锯齿）：
+
+| <img src="assets/chibi/whale.png" height="124" alt="DeepSeek 蓝色大肥鱼" /> | <img src="assets/chibi/cat.png" height="124" alt="Gemini 哈基米猫娘" /> | <img src="assets/chibi/clawd.png" height="124" alt="Claude 小克" /> | <img src="assets/chibi/dragon.png" height="124" alt="Codex 白龙娘" /> | <img src="assets/chibi/doubao.png" height="124" alt="豆包 权威解答" /> |
+| :---: | :---: | :---: | :---: | :---: |
+| **DeepSeek · 蓝色大肥鱼** | **Gemini · 哈基米猫娘** | **Claude · 小克** | **Codex · 白龙娘** | **豆包 · 权威解答** |
+| 蓝发女仆发带 · 鲸尾蓝裙 | 星空渐紫长发 · 猫耳四芒星 | 橘红长发 · 向日葵黑丝带 · 小书 | 雪白长发 · 优雅白龙角 · 龙翼 | 黑短发 · 大红流苏围巾 · 竖指科普 |
+
+- **60fps 丝滑 Q 弹动力学**：连续呼吸微缩放、流畅步行蹦跳、悬停轻浮倾头、打盹飘动矢量 `Zzz`、平滑矢量特效粒子（爱心 / 四芒星 / 汗滴），无低帧率像素抖动。
+- **全套现代微交互 & 防溢出毛玻璃中文气泡**：
+  - **鼠标悬停**：弹出单行胶囊名牌（如 `豆包 · 权威解答`）；
+  - **单击摸头**：触发 Q 弹果冻形变、爱心/星光粒子与随机角色梗台词（长台词自动折行居中，永不溢出气泡边框）；
   - **双击彩蛋**：触发高跳转圈与专属彩蛋吐槽台词；
-  - **右键投喂**：弹出投喂反应与可爱气泡；
-  - **拖拽丢放**：支持自由拖动与落地缓冲彩蛋台词。
+  - **右键投喂**：弹出专属投喂反应与可爱气泡；
+  - **拖拽丢放**：支持自由拖动悬空晃动与落地缓冲台词。
 
-### 2. 现代高清 60fps「桌宠选角舞台」（已移除迷你小蟹脚）
+---
 
-重构了 **设置 → 外观 → 打开桌宠选角舞台** 整个选角界面：
-- **自适应现代演播厅舞台**：移除旧版暗黑像素酒馆与 WebGL 厚重图集，改为随当前主题与强调色自动适配的清透现代光影展示台，支持平滑指针视差、柔焦光斑、独立发光圆台与点击上场欢迎气泡；
-- **彻底移除迷你小蟹脚**：全链路清理顶栏 `+3 迷你蟹` 胶囊、第 5 站位 `迷你小蟹角`、`四宠+三蟹` 预设及运行期迷你蟹渲染；
-- **4 列圆形头像卡片 & 精简预设**：下方改为 4 列与舞台角色一一对齐的高清圆形头像名牌卡片，底部保留 **双宠经典 / 四宠同台 / 全员休息** 3 枚简洁预设（即便当前全员休息，打开舞台仍可完整预览立绘）。
+## 🎭 2. 现代高清 60fps「五宠选角舞台」（已移除迷你小蟹脚）
 
-### 3. 全主题动态配色系统（支持自由切换）
+重构了 **设置 → 交互 → 打开桌宠选角舞台** 整个选角体验：
+- **自适应现代演播厅舞台**：移除旧版暗黑像素酒馆与厚重像素图集，改为随当前主题与强调色自动适配的清透现代光影展示台，支持平滑指针视差、柔焦光斑、独立发光底座与点击上场欢呼气泡；
+- **彻底移除迷你小蟹脚**：全链路清理顶栏 `+3 迷你蟹` 胶囊、旧 `迷你小蟹角` 槽位、`四宠+三蟹` 预设及运行期迷你蟹渲染；
+- **5 列圆形头像卡片 & 四枚快捷预设**：下方为 5 列与舞台五位角色一一对齐的高清圆形头像名牌卡片，底部提供 **双宠经典 / 四宠同台 / 五宠全员 / 全员休息** 快捷预设，也可任意单选组合（如仅留 `哈基米 + 大肥鱼 + 豆包`）。
 
-重构整套界面（行内代码、代码块、用户气泡、侧栏激活项与运行圆圈、导轨圆点、左上角 Logo、底部输入框、发送/停止按钮、Shadow DOM 弹窗进度条及 3D 液体试管），基于 `--primary` 与 `color-mix()` 实现**全界面动态联动**：
+---
+
+## 🎨 3. 「Codex 极简」一键切换 & 全主题动态配色系统
+
+重构整套界面（行内代码、代码块、用户气泡、侧栏激活项与运行指示、左侧刻度标尺、底部输入框、发送/停止按钮、Shadow DOM 弹窗进度条及 3D 液体试管），基于 `--primary` 与 `color-mix()` 实现**全界面动态联动**：
 
 | 主题 / 强调色预设 | 配置值 | 视觉风格与色阶 | 适用场景 |
 | :--- | :--- | :--- | :--- |
-| **Codex 极简（一键复刻）** | `palette: "codex"` | 复刻 OpenAI Codex 桌面端：柔雾灰外壳 `#F7F7F8` + 纯白圆角悬浮画布 `#FFFFFF` + 柔灰圆角选中胶囊 + 22px 轻盈悬浮输入框 + 圆形发送按钮（支持深浅色自适应） | 极度清爽耐看、零视觉干扰 |
+| **Codex 极简（推荐）** | `palette: "codex"` | 1:1 复刻 OpenAI Codex 桌面端：柔雾灰外壳 `#F7F7F8` + 纯白圆角悬浮画布 `#FFFFFF` + 柔灰圆角选中胶囊（无蓝竖条）+ 22px 悬浮输入框 + 圆形发送按钮（深浅色自适应） | 极度清爽耐看、零视觉干扰 |
 | **冰川浅蓝（默认）** | `palette: "obsidian"` + `accentTone: "cobalt"` | 纯白画布 `#FFFFFF` + 冰雾侧栏 `#F4FBFC` + 冰川浅蓝 `#0EA5E9 / #38BDF8` → 薄荷水青 `#5EEAD4` | 清透护眼、全天候日常开发 |
 | **极简黑白灰** | `accentTone: "mono"` | Apple / Linear 纯净单色中性灰 (`#18181B / #E4E4E7`) + 磨砂银灰试管 | 零色彩干扰、极致克制极简 |
 | **清透靛紫** | `accentTone: "iris"` | 柔光紫罗兰高光与靛紫渐变液柱 | 氛围感 / 暗色模式搭配 |
@@ -64,16 +79,17 @@
 
 > 可随时在 **设置 → 外观 → 主题配色** 中一键切换 **`Codex 极简`** / `Obsidian 深空` / `Alabaster 暖岩` / `跟随当前主题`，以及 `Cobalt / Mono / Iris / Amber` 强调色与深浅模式，所有界面、输入框与 3D 试管均实时联动。
 
-### 4. 美化底部实时遥测条 & 3D 液体试管弹窗
+---
 
-- **保留并重绘实时状态条**：完整保留 `5h / 周额度`、`tok/s` 吞吐速率、缓存命中率与上下文进度环（在 **设置 → 外观 → 底栏配额显示** 中可自由切换「紧凑单槽」或「双槽同时显示」）；
-- **Shadow DOM 精细排版**：统一采用 `Noto Sans SC` + `Cascadia Code` 字体，重绘 **6px 扁平圆润进度条** 与柔滑苹果风格分段控件，移除生硬黑色粗边与暗影；
-- **动态色阶 3D 试管**：WebGL2 与 2D 兜底着色器同步跟随当前主题，默认呈清透冰川水蓝 → 薄荷青渐变，切换 `mono` 时自动切换为透亮磨砂银灰液柱。
+## 📏 4. 1:1 Codex 精密左侧刻度标尺导航 & 3D 液体试管弹窗
 
-### 5. 支持 `custom.css` 热加载（升级零覆盖）
-
-- 参考仓库内的 [custom.css.example](./custom.css.example)，在本地插件目录 `~/.gemini/config/plugins/obsidian-prism/custom.css` 创建个人样式表即可自动热编译注入；
-- 内置 256 KiB 安全上限与符号链接防护，且执行插件升级时会自动保留你的 `custom.css` 不被覆盖。
+- **1:1 精密左侧刻度标尺导航**：
+  - 将对话左侧锚点列表重塑为无外框、纯左对齐的极简水平刻度尺（每条刻度均匀 `2px` 细线、默认 `6px` 浅灰 `#C9C9CF`，间距克制精准）；
+  - 鼠标移入时触发基于指针距离的连续平滑高斯波浪（`6 → 7 → 12 → 22 → 28px`），**仅指针正对的唯一峰值线**转为深黑 `#171717`（非 Codex 主题则平滑跟随当前强调色），其余邻近刻度保持柔和浅灰，搭配原生预览气泡实现丝滑长对话跳转。
+- **美化底部实时遥测条 & 3D 液体试管弹窗**：
+  - 完整保留 `5h / 周额度`、`tok/s` 吞吐速率、缓存命中率与上下文进度环（在 **设置 → 外观 → 底栏配额显示** 可随时切换「紧凑单槽」或「双槽同时显示」）；
+  - Shadow DOM 弹窗统一采用 `Noto Sans SC` + `Cascadia Code` 字体、加宽至 `436px` 彻底消除右侧裁切，重绘 **6px 扁平圆润进度条** 与苹果风格分段控件；
+  - WebGL2 与 2D 兜底 3D 试管液柱自然跟随当前强调色（即使在 `Codex 极简` 模式下也保持清透冰川水蓝，不再发灰发脏）。
 
 ---
 
@@ -99,7 +115,12 @@ node tools/install-plugin.cjs --status
 node tools/install-plugin.cjs --uninstall
 ```
 
-部署完成后，打开 Antigravity **「设置 → 外观」** 即可展开完整控制面板，自由调整主题色、底栏配额显示模式、Q 版桌宠阵容、思考过程翻译、2D/3D 周期表模型选择器与自定义壁纸等全部功能。
+部署完成后，打开 Antigravity **「设置 → 外观 / 交互」** 即可展开完整控制面板，自由切换 **Codex 极简模式**、强调色、底栏配额显示模式、**五宠高清选角舞台**、思考过程翻译、2D/3D 周期表模型选择器与自定义壁纸等全部功能。
+
+### 个人样式热扩展（`custom.css`）
+
+- 参考仓库内的 [custom.css.example](./custom.css.example)，在本地插件目录 `~/.gemini/config/plugins/obsidian-prism/custom.css` 创建个人样式表即可自动热编译注入；
+- 内置 256 KiB 安全上限与符号链接防护，且执行插件升级时会自动保留你的 `custom.css` 不被覆盖。
 
 ---
 
@@ -119,14 +140,16 @@ node tools/install-plugin.cjs --uninstall
 
 | 文件路径 | 说明 |
 | :--- | :--- |
-| [style.css](./style.css) | 全主题动态 `color-mix()` 配色变量、冰川浅蓝/极简灰/靛紫/琥珀色阶、CJK 排版与 Q 版桌宠气泡样式 |
-| [dual-mascot-rig.js](./dual-mascot-rig.js) | 四位高清 Q 版透明立绘内嵌、60fps 弹性动画、矢量粒子与悬停/点击/双击/右键/拖拽互动系统 |
-| [settings-panel.js](./settings-panel.js) | 现代 60fps Retina 高清 Q 版桌宠选角舞台、4 列圆形头像卡片与去迷你蟹精简控制面板 |
-| [vial-core.js](./vial-core.js) & [pulse-vial-bridge.js](./pulse-vial-bridge.js) | 动态主题色阶 3D 液体试管着色器与 Shadow DOM 6px 圆润进度条弹窗美化 |
-| [src/channels/builders-addons.cjs](./src/channels/builders-addons.cjs) | 设置通道精简注入 Q 版立绘数据（移除重型像素酒馆图集） |
+| [style.css](./style.css) | `Codex 极简` 主题、全主题动态 `color-mix()` 色阶、1:1 左侧刻度标尺导航、CJK 排版与防溢出 Q 版桌宠气泡样式 |
+| [host-workbench-enhancer.js](./host-workbench-enhancer.js) | 左侧对话导航平滑对称波浪引擎（指针距离追踪与唯一峰值高亮驱动） |
+| [dual-mascot-rig.js](./dual-mascot-rig.js) | 五位高清 Q 版透明立绘内嵌（含全新「豆包」）、60fps 弹性动画、矢量粒子与全套中文气泡互动系统 |
+| [settings-panel.js](./settings-panel.js) | 现代 60fps Retina 五宠选角舞台、5 列圆形头像卡片、`Codex 极简` 选项与五宠预设控制面板 |
+| [i18n-locales.js](./i18n-locales.js) & [src/runtime/i18n-tr-locale.js](./src/runtime/i18n-tr-locale.js) | 多语言文案（`Codex 极简`、豆包角色名、`五宠 / 五宠全员` 与 `上场 {n}/5` 计数） |
+| [vial-core.js](./vial-core.js) & [pulse-vial-bridge.js](./pulse-vial-bridge.js) | 动态主题色阶 3D 液体试管着色器与 `436px` Shadow DOM 6px 圆润进度条弹窗美化 |
+| [src/channels/builders-addons.cjs](./src/channels/builders-addons.cjs) | 设置通道精简注入五位 Q 版立绘数据（移除重型像素酒馆图集） |
 | [src/compiler/ch1-bundle.cjs](./src/compiler/ch1-bundle.cjs) & [custom.css.example](./custom.css.example) | 用户 `custom.css` 安全热加载编译器与示例模板 |
-| [src/config/schema.cjs](./src/config/schema.cjs) & [config.example.json](./config.example.json) | 默认预设（`cobalt` 冰川浅蓝、`quad` 四位 Q 版桌宠、零环境光、`Noto Sans SC` + `Cascadia Code`） |
-| [assets/chibi/](./assets/chibi/) | 四位高清透明底 Q 版角色原始 PNG 立绘素材 |
+| [src/config/schema.cjs](./src/config/schema.cjs)、[ui-runtime.js](./ui-runtime.js) & [config.example.json](./config.example.json) | 五宠配置协议（`penta` / `r:[ckdwb0-5]`）、`codex` 主题枚举与开箱默认预设 |
+| [assets/chibi/](./assets/chibi/) | 五位高清透明底 Q 版角色原始 PNG 立绘素材（`whale` / `cat` / `clawd` / `dragon` / `doubao`） |
 
 ---
 

@@ -1105,11 +1105,12 @@ html[data-ag-cs-style] .ag-cs-dual-stage .ag-v2-mascot-actor[data-chibi-anim="sp
 html[data-ag-cs-style] .ag-chibi-bubble{
   position:absolute!important;
   left:50%!important;
-  bottom:calc(100% - 8px)!important;
+  bottom:calc(100% - 2px)!important;
   transform:translate(-50%,6px) scale(.92)!important;
-  max-width:176px!important;
-  padding:4px 9px!important;
-  border-radius:999px!important;
+  width:max-content!important;
+  max-width:216px!important;
+  padding:5px 11px!important;
+  border-radius:14px!important;
   background:rgba(255,255,255,.94)!important;
   backdrop-filter:blur(10px) saturate(140%)!important;
   border:1px solid rgba(56,189,248,.28)!important;
@@ -1118,8 +1119,11 @@ html[data-ag-cs-style] .ag-chibi-bubble{
   font-family:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif!important;
   font-size:11px!important;
   font-weight:500!important;
-  line-height:1.35!important;
-  white-space:nowrap!important;
+  line-height:1.4!important;
+  text-align:center!important;
+  white-space:normal!important;
+  word-break:break-word!important;
+  overflow-wrap:anywhere!important;
   pointer-events:none!important;
   opacity:0!important;
   z-index:60!important;
@@ -1130,7 +1134,10 @@ html[data-ag-cs-style] .ag-chibi-bubble[data-show="1"]{
   transform:translate(-50%,-2px) scale(1)!important;
 }
 html[data-ag-cs-style] .ag-chibi-bubble[data-mode="tag"]{
-  padding:2.5px 8px!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  border-radius:999px!important;
+  padding:2.5px 9px!important;
   font-size:10.5px!important;
   color:#475569!important;
 }
@@ -1383,4 +1390,121 @@ html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"] .ag-
 }
 html[data-ag-cs-style][data-ag-cs-palette="codex"] .ag-cs-dual-stage .ag-v2-mascot-actor:hover .ag-v2-mascot-canvas{
   filter:drop-shadow(0 4px 10px rgba(0,0,0,.14))!important;
+}
+/* === Codex Precision Horizontal Ruler Conversation Navigator (1:1 精密水平标尺导轨) === */
+html[data-ag-cs-style] [data-testid="conversation-navigator"]{
+  width:42px!important;
+  min-width:42px!important;
+  align-items:flex-start!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+html[data-ag-cs-style] [data-testid="conversation-navigator"]>div,
+html[data-ag-cs-style] [data-testid="conversation-navigator"] ol{
+  width:42px!important;
+  align-items:flex-start!important;
+  gap:0!important;
+  row-gap:0!important;
+  opacity:1!important;
+}
+html[data-ag-cs-style] [data-testid="conversation-navigator"] ol>li{
+  width:42px!important;
+  height:12px!important;
+  min-height:12px!important;
+  max-height:12px!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+}
+html[data-ag-cs-style] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"]){
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:12px!important;
+  min-height:12px!important;
+  max-height:12px!important;
+  padding:0 0 0 12px!important;
+  margin:0!important;
+  cursor:pointer!important;
+  overflow:visible!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+html[data-ag-cs-style] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"])>span{
+  position:relative!important;
+  display:block!important;
+  width:calc(6px + var(--ag-nav-s,0) * 22px)!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:2px!important;
+  min-height:2px!important;
+  max-height:2px!important;
+  border-radius:1px!important;
+  background:#C9C9CF!important;
+  opacity:1!important;
+  scale:1!important;
+  transform:none!important;
+  box-shadow:none!important;
+  transition:width .14s cubic-bezier(.22,1,.36,1),background-color .12s ease!important;
+  will-change:width;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"])>span{
+  background:#454852!important;
+}
+/* 静止态仅当前所在轮次轻微加长提示，不突兀 */
+html[data-ag-cs-style] [data-testid="conversation-navigator"]:not([data-ag-nav-hover="1"]) [data-testid="conversation-navigator-turn"]:is([aria-current="true"],[data-active="true"],[data-selected="true"])>span,
+html[data-ag-cs-style] [data-testid="conversation-navigator"]:not([data-ag-nav-hover="1"]) [data-testid="conversation-navigator-turn"]>span[data-active="true"]{
+  width:12px!important;
+  background:var(--primary,#0EA5E9)!important;
+}
+/* 悬停波浪态：邻近刻度只拉长、保持纯浅银灰，仅正对指针的唯一一根变深 */
+html[data-ag-cs-style] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"]):is([data-ag-nav-peak="1"],:hover)>span{
+  width:28px!important;
+  background:var(--primary,#0EA5E9)!important;
+}
+/* Codex 极简模式：1:1 纯浅银灰邻近波浪 + 唯一纯黑峰值刻度 */
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"])>span{
+  background:#C9C9CF!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"])>span{
+  background:#46464C!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] [data-testid="conversation-navigator"]:not([data-ag-nav-hover="1"]) [data-testid="conversation-navigator-turn"]:is([aria-current="true"],[data-active="true"],[data-selected="true"])>span,
+html[data-ag-cs-style][data-ag-cs-palette="codex"] [data-testid="conversation-navigator"]:not([data-ag-nav-hover="1"]) [data-testid="conversation-navigator-turn"]>span[data-active="true"]{
+  width:11px!important;
+  background:#8E8E93!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"]):is([data-ag-nav-peak="1"],:hover)>span{
+  width:28px!important;
+  background:var(--foreground,#171717)!important;
+}
+html[data-ag-cs-style] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"]):active>span{
+  opacity:.72!important;
+}
+html[data-ag-cs-style] .ag-cs-nav-outline-trigger{
+  left:10px!important;
+  border-radius:7px!important;
+  transition:transform .16s cubic-bezier(.22,1.28,.36,1),background-color .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease!important;
+}
+html[data-ag-cs-style] .ag-cs-nav-outline-trigger:hover{
+  transform:scale(1.06)!important;
+}
+html[data-ag-cs-style] .ag-cs-nav-outline-trigger:active{
+  transform:scale(.92)!important;
+}
+html[data-ag-cs-style] .ag-cs-nav-outline-popover{
+  border-radius:12px!important;
+  animation:ag-nav-pop-in .16s cubic-bezier(.16,1,.3,1) both!important;
+}
+@keyframes ag-nav-pop-in{
+  0%{opacity:0;transform:translate3d(-5px,0,0) scale(.98)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }

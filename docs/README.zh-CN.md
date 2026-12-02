@@ -2,11 +2,11 @@
 
 <img src="../assets/logo.svg" width="88" height="88" alt="Antigravity Minimal Theme Logo" />
 
-# Antigravity Minimal Theme · 简体中文说明
+# Antigravity Minimal Theme · 简体中文精简说明
 
-**清透极简 × 全主题动态配色 × 高清 Q 版动漫桌宠 — Google Antigravity 桌面端美化主题套件**
+**清透极简 × Codex 桌面端 1:1 复刻 × 五宠高清 Q 版动漫桌宠 — Google Antigravity 桌面端美化主题套件**
 
-[主说明文档 (README)](../README.md) · **简体中文镜像** · [修改记录 (NOTICE)](../NOTICE) · [第三方开源致谢](../THIRD_PARTY_NOTICES.md)
+[主说明文档 (README)](../README.md) · **简体中文精简版** · [修改记录 (NOTICE)](../NOTICE) · [第三方开源致谢](../THIRD_PARTY_NOTICES.md)
 
 </div>
 
@@ -18,30 +18,30 @@
 
 ## 核心定制亮点
 
-### 1. 四位高清非像素 Q 版动漫桌宠（60fps 现代交互）
+### 1. 五位高清非像素 Q 版动漫桌宠（含全新「豆包」，60fps 现代交互）
 
-| <img src="../assets/chibi/whale.png" height="120" alt="DeepSeek 蓝色大肥鱼" /> | <img src="../assets/chibi/cat.png" height="120" alt="Gemini 哈基米猫娘" /> | <img src="../assets/chibi/clawd.png" height="120" alt="Claude 小克" /> | <img src="../assets/chibi/dragon.png" height="120" alt="Codex 白龙娘" /> |
-| :---: | :---: | :---: | :---: |
-| **DeepSeek · 蓝色大肥鱼** | **Gemini · 哈基米猫娘** | **Claude · 小克** | **Codex · 白龙娘** |
+| <img src="../assets/chibi/whale.png" height="116" alt="DeepSeek 蓝色大肥鱼" /> | <img src="../assets/chibi/cat.png" height="116" alt="Gemini 哈基米猫娘" /> | <img src="../assets/chibi/clawd.png" height="116" alt="Claude 小克" /> | <img src="../assets/chibi/dragon.png" height="116" alt="Codex 白龙娘" /> | <img src="../assets/chibi/doubao.png" height="116" alt="豆包 权威解答" /> |
+| :---: | :---: | :---: | :---: | :---: |
+| **DeepSeek · 蓝色大肥鱼** | **Gemini · 哈基米猫娘** | **Claude · 小克** | **Codex · 白龙娘** | **豆包 · 权威解答** |
 
-- 替换全部旧版像素桌宠与像素道具，内置 Retina 高清透明底立绘（纯本地零外网请求）；
-- 支持 60fps 柔顺呼吸与 Q 弹动效、平滑矢量粒子（爱心 / 四芒星 / Zzz / 汗滴），以及 **悬停名牌 / 单击摸头气泡 / 双击彩蛋转圈 / 右键投喂 / 拖拽落地台词** 完整微交互。
+- 替换全部旧版像素桌宠与像素道具，内置五位 Retina 高清透明底立绘（纯本地 WebP 内嵌，零外网请求）；
+- 支持 60fps 柔顺呼吸与 Q 弹动效、平滑矢量粒子（爱心 / 四芒星 / Zzz / 汗滴），以及 **悬停名牌 / 单击摸头自动换行气泡 / 双击彩蛋转圈 / 右键投喂 / 拖拽落地台词** 完整微交互。
 
-### 2. 重构现代高清「桌宠选角舞台」（已彻底移除迷你小蟹脚）
+### 2. 「Codex 极简」一键切换 + 1:1 精密左侧刻度标尺导航
 
-- 移除旧版暗黑像素酒馆背景与迷你小蟹脚（移除 `+3 迷你蟹` 胶囊、`迷你小蟹角` 槽位与 `四宠+三蟹` 预设）；
-- 全新 60fps Retina 自适应光影展示台 + 4 列圆形头像卡片 + 3 枚精简预设（`双宠经典 / 四宠同台 / 全员休息`），切换上场时附带弹跳涟漪、粒子特效与头顶毛玻璃欢迎气泡。
+- **Codex 极简模式 (`palette: "codex"`)**：一键切换 OpenAI Codex 桌面端同款柔雾灰外壳 `#F7F7F8` + 纯白圆角悬浮画布 `#FFFFFF` + 柔灰圆角选中胶囊 + 22px 轻盈悬浮输入框 + 圆形发送按钮（支持深浅色自适应）；
+- **1:1 左侧刻度标尺导航**：全员 `2px` 左对齐极简水平细线，鼠标划过触发丝滑对称高斯波浪展开（`6 → 28px`），仅当前唯一峰值线高亮深黑（非 Codex 主题跟随强调色），长对话跳转精准优雅。
 
-### 3. 全主题动态配色 & 3D 试管弹窗美化
+### 3. 重构现代高清「五宠选角舞台」（已彻底移除迷你小蟹脚）
 
-- **`cobalt`（默认）**：纯白画布 (`#FFFFFF`) + 清爽冰雾侧栏 (`#F4FBFC`) + 冰川浅蓝 (`#0EA5E9 / #38BDF8`) → 薄荷水青 (`#5EEAD4`)；
-- **`mono`**：Apple / Linear 极简黑白灰与透亮磨砂银灰试管；
-- **`iris` / `amber` / 深浅模式**：侧栏、行内代码、气泡、输入框、发送/停止按钮、Shadow DOM 6px 圆润进度条及 3D 液体试管全面动态跟随；
-- 保留底部 `5h / 周额度 · tok/s · 缓存 · 上下文圆环` 遥测条，并支持在设置中切换「紧凑单槽」或「双槽同时显示」。
+- 移除旧版暗黑像素酒馆背景与迷你小蟹脚（清理 `+3 迷你蟹`、`迷你小蟹角` 与 `四宠+三蟹`）；
+- 全新 60fps Retina 自适应光影展示台 + **5 列圆形头像卡片** + 4 枚精简预设（`双宠经典 / 四宠同台 / 五宠全员 / 全员休息`），切换上场附带弹跳涟漪、粒子特效与头顶毛玻璃欢迎气泡。
 
-### 4. 支持 `custom.css` 热加载
+### 4. 全主题动态配色、3D 试管弹窗美化 & `custom.css` 热加载
 
-参考 [custom.css.example](../custom.css.example)，在插件目录 `~/.gemini/config/plugins/obsidian-prism/custom.css` 中编写个人样式即可热加载生效，升级不覆盖。
+- 支持 `Codex 极简`、`cobalt`（默认冰川浅蓝）、`mono`（极简黑白灰）、`iris`、`amber` 及深浅色动态联动；
+- 保留底部 `5h / 周额度 · tok/s · 缓存 · 上下文圆环` 遥测条，弹窗加宽至 `436px` 零裁切并重绘 6px 圆润进度条与动态 3D 液体试管；
+- 参考 [custom.css.example](../custom.css.example) 在插件目录新建 `custom.css` 即可热加载个人样式，升级零覆盖。
 
 ---
 

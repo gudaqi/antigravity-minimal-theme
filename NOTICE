@@ -10,34 +10,45 @@ based on Obsidian Prism (https://github.com/RMvdesi/obsidian-prism) by RMvdesi.
 It is NOT an official release of Obsidian Prism and is not endorsed by RMvdesi.
 
 Summary of modifications (2026-12-01 ~ 2026-12-02):
-  - `style.css`: Refactored palette & component variables to be dynamically
-    theme-aware via `color-mix()` across all accents (`cobalt` refreshed as
-    Glacier Light Blue & Mint default, `mono` refined as clean Apple/Linear
-    grayscale, harmonious `iris` & `amber`), softened borders/pills/composer
-    actions, refined CJK typography (`Noto Sans SC` + `Cascadia Code`), and
-    added smooth anime chibi canvas & glassmorphic speech-bubble styling.
+  - `style.css`, `host-workbench-enhancer.js`: Refactored palette & component
+    variables to be dynamically theme-aware via `color-mix()` across all accents
+    (`cobalt` Glacier Light Blue & Mint default, `mono` Apple/Linear grayscale,
+    `iris`, `amber`), added 1-click `Codex Minimal` (`palette: "codex"`) desktop
+    theme mode (floating `#FFFFFF` sheet, `#F7F7F8` outer shell & sidebar, clean
+    `#EAEAEF` active pill, `22px` floating composer), rebuilt the conversation
+    navigator into a 1:1 Codex-style precision left-aligned horizontal tick ruler
+    with symmetric Gaussian hover wave & single-peak highlight, refined CJK
+    typography (`Noto Sans SC` + `Cascadia Code`), and added auto-wrapping
+    glassmorphic chibi speech bubbles.
   - `pulse-vial-bridge.js`, `vial-core.js`: Unified Shadow DOM popover styling
-    (6px flat rounded bars, clean typography, segmented tabs) and WebGL2/2D
-    vial liquid shaders & glass rims to dynamically track the active accent
-    tone (`cobalt` glacier-mint, `mono` frosted silver-gray, `iris`, `amber`).
+    (widened to `436px` to prevent clipping, 6px flat rounded bars, clean
+    typography, segmented tabs) and WebGL2/2D vial liquid shaders & glass rims
+    to dynamically track the active accent tone (`cobalt` glacier-mint, `mono`
+    frosted silver-gray, `iris`, `amber`), preserving vibrant accent vials in
+    `Codex Minimal` mode.
   - `dual-mascot-rig.js`, `assets/chibi/*.png`: Replaced pixel-art companions
-    with four high-resolution matted anime chibi character sprites (DeepSeek
+    with five high-resolution matted anime chibi character sprites (DeepSeek
     whale maid, Gemini starry catgirl, Claude scholar girl, Codex white dragon
-    girl), 60fps continuous squash-and-stretch animations, smooth vector effect
-    particles, interactive Chinese speech bubbles (hover/click/dblclick/
-    right-click/drag), and disabled mini-crab companions across all presets.
-  - `settings-panel.js`, `i18n-locales.js`, `src/channels/builders-addons.cjs`:
-    Replaced the pixel-tavern WebGL casting stage with a modern 60fps Retina
-    theme-adaptive anime showcase stage, 4-column circular chibi avatar cards,
-    and 3 clean presets (Dual / Quad / Off), removing all mini-crab slots,
+    girl, and Doubao crimson-scarf scholar chibi), 60fps continuous squash-and-
+    stretch animations, smooth vector effect particles, interactive Chinese
+    speech bubbles (hover/click/dblclick/right-click/drag), `penta` 5-mascot
+    roster support, and disabled mini-crab companions across all presets.
+  - `settings-panel.js`, `i18n-locales.js`, `src/runtime/i18n-tr-locale.js`,
+    `src/channels/builders-addons.cjs`: Replaced the pixel-tavern WebGL casting
+    stage with a modern 60fps Retina theme-adaptive anime showcase stage,
+    5-column circular chibi avatar cards, `Codex Minimal` palette option, and
+    4 clean presets (Dual / Quad / Penta / Off), removing all mini-crab slots,
     pills, and legacy pixel-tavern atlas payloads from the settings channel.
-  - `src/config/schema.cjs`, `config.example.json`: Updated default presets to
-    `cobalt` glacier-blue accent, `quad` anime chibi mascots, zero ambient
-    glow, telemetry/quota bar enabled, and `Noto Sans SC` + `Cascadia Code`.
+  - `src/config/schema.cjs`, `ui-runtime.js`, `config.example.json`: Added
+    `codex` palette and `penta` / `r:[ckdwb0-5]` 5-mascot spec support, and
+    updated default presets (`cobalt` glacier-blue accent, `penta` 5 anime
+    chibi mascots, zero ambient glow, telemetry/quota bar enabled, and
+    `Noto Sans SC` + `Cascadia Code`).
   - `src/compiler/ch1-bundle.cjs`, `custom.css.example`: Added safe hot-reload
     support for user-owned `custom.css` overrides in the plugin directory.
   - `README.md`, `docs/README.zh-CN.md`, `NOTICE`: Rewrote documentation to
-    showcase all custom themes, 4 high-res chibi mascots, modernized casting
+    showcase the `Codex Minimal` theme, 1:1 precision horizontal ruler
+    navigator, 5 high-res chibi mascots (including Doubao), modernized casting
     stage, and GPL-3.0 derivative attribution.
 
 This derivative work remains licensed as a whole under GPL-3.0-only with all

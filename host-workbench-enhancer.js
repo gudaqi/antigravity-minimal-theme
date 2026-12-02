@@ -1217,9 +1217,117 @@ return true;
         rail.addEventListener('pointerenter', onPointerHover, PO);
         rail.addEventListener('pointerover', onPointerHover, PO);
         rail.addEventListener('pointerleave', onLeave, PO);
+
+        /**
+         * 为左侧会话导轨挂载轻盈克制的 60fps 磁吸波浪（等比缩放 + 轻柔右探）与点击扩散涟漪微交互。
+         * 完全礼让宿主原生悬停预览卡片，零多余浮层、零回流、空闲 0fps。
+         *
+         * @param {HTMLElement} targetRail - 会话导轨容器节点（[data-testid="conversation-navigator"]）
+         * @returns {Function} 卸载与清理所有监听器和状态的回调函数
+         */
+        const attachNavRailMicroInteractions = (targetRail) => {
+          let cachedItems = [];
+          let waveRaf = 0;
+          let lastPtrY = 0;
+          let insideRail = false;
+          let peakEl = null;
+          const pulseTimers = new Set();
+          const clearWave = () => {
+            if (waveRaf) { try { win?.cancelAnimationFrame?.(waveRaf); } catch {} waveRaf = 0; }
+            for (let j = 0; j < cachedItems.length; j++) {
+              const el = cachedItems[j]?.el;
+              if (el?.style) el.style.removeProperty('--ag-nav-s');
+              if (el) ra(el, 'data-ag-nav-peak');
+            }
+            if (peakEl) { ra(peakEl, 'data-ag-nav-peak'); peakEl = null; }
+            ra(targetRail, 'data-ag-nav-hover');
+          };
+          const refreshMetrics = () => {
+            const nodes = Array.from(qa(targetRail, `${S_NT},${S_NG}`));
+            cachedItems = nodes.map((el) => {
+              const r = el.getBoundingClientRect?.();
+              return { el, cy: r ? r.top + r.height * 0.5 : 0 };
+            });
+          };
+          const flushWave = () => {
+            waveRaf = 0;
+            if (!insideRail || isDead()) return;
+            if (!cachedItems.length) refreshMetrics();
+            let bestIdx = -1;
+            let bestDy = 18;
+            for (let j = 0; j < cachedItems.length; j++) {
+              const dy = Math.abs(lastPtrY - cachedItems[j].cy);
+              if (dy < bestDy) { bestDy = dy; bestIdx = j; }
+            }
+            const nextPeak = bestIdx >= 0 ? cachedItems[bestIdx].el : null;
+            if (peakEl && peakEl !== nextPeak) ra(peakEl, 'data-ag-nav-peak');
+            if (nextPeak) sa(nextPeak, 'data-ag-nav-peak', '1');
+            peakEl = nextPeak;
+            if (bestIdx < 0) {
+              for (let j = 0; j < cachedItems.length; j++) cachedItems[j]?.el?.style?.removeProperty('--ag-nav-s');
+              return;
+            }
+            const pitch = 12;
+            const fracIdx = bestIdx + Math.max(-0.5, Math.min(0.5, (lastPtrY - cachedItems[bestIdx].cy) / pitch));
+            for (let j = 0; j < cachedItems.length; j++) {
+              const d = Math.abs(j - fracIdx);
+              const prox = d >= 4.5 ? 0 : Math.exp(-(d * d) / 3.2);
+              const el = cachedItems[j]?.el;
+              if (el?.style) {
+                if (prox > 0.02) el.style.setProperty('--ag-nav-s', prox.toFixed(3));
+                else el.style.removeProperty('--ag-nav-s');
+              }
+            }
+          };
+          const onWaveEnter = (ev) => {
+            insideRail = true;
+            sa(targetRail, 'data-ag-nav-hover', '1');
+            refreshMetrics();
+            if (ev && typeof ev.clientY === 'number') {
+              lastPtrY = ev.clientY;
+              if (!waveRaf && typeof win?.requestAnimationFrame === 'function') waveRaf = win.requestAnimationFrame(flushWave);
+            }
+          };
+          const onWaveMove = (ev) => {
+            if (!insideRail) onWaveEnter(ev);
+            if (!ev || typeof ev.clientY !== 'number') return;
+            lastPtrY = ev.clientY;
+            if (!waveRaf && typeof win?.requestAnimationFrame === 'function') waveRaf = win.requestAnimationFrame(flushWave);
+          };
+          const onWaveLeave = () => { insideRail = false; clearWave(); };
+          const onWaveClick = (ev) => {
+            const btn = cl(ev?.target, `${S_NT},${S_NG}`);
+            if (!btn) return;
+            ra(btn, 'data-ag-nav-pulse');
+            void btn.offsetWidth;
+            sa(btn, 'data-ag-nav-pulse', '1');
+            const tid = setTimeout(() => {
+              pulseTimers.delete(tid);
+              if (!isDead()) ra(btn, 'data-ag-nav-pulse');
+            }, 400);
+            pulseTimers.add(tid);
+          };
+          targetRail.addEventListener('pointerenter', onWaveEnter, PO);
+          targetRail.addEventListener('pointermove', onWaveMove, PO);
+          targetRail.addEventListener('pointerleave', onWaveLeave, PO);
+          targetRail.addEventListener('click', onWaveClick, PO);
+          return () => {
+            insideRail = false;
+            clearWave();
+            for (const tid of pulseTimers) clearTimeout(tid);
+            pulseTimers.clear();
+            try {
+              targetRail.removeEventListener('pointerenter', onWaveEnter, PO);
+              targetRail.removeEventListener('pointermove', onWaveMove, PO);
+              targetRail.removeEventListener('pointerleave', onWaveLeave, PO);
+              targetRail.removeEventListener('click', onWaveClick, PO);
+            } catch {}
+          };
+        };
+        const unsubMicro = attachNavRailMicroInteractions(rail);
         navRailUnsubscribers.push({
           el: rail,
-          unsub: () => { try { rail.removeEventListener('pointerenter', onPointerHover, PO); rail.removeEventListener('pointerover', onPointerHover, PO); rail.removeEventListener('pointerleave', onLeave, PO); trigBtn?.remove?.(); } catch {} },
+          unsub: () => { try { unsubMicro(); rail.removeEventListener('pointerenter', onPointerHover, PO); rail.removeEventListener('pointerover', onPointerHover, PO); rail.removeEventListener('pointerleave', onLeave, PO); trigBtn?.remove?.(); } catch {} },
         });
       }
       if (outlineOpen && outlinePopover && outlinePopover.isConnected !== false) {
@@ -1684,10 +1792,10 @@ activeOvRun.clear();
 lastOutModRes = lastOutModRail = null;
 if (doc && typeof doc.querySelectorAll === 'function') {
 mut(() => {
-for (const sel of ['.ag-cs-code-fold-btn', '.ag-cs-nav-outline-popover', '.ag-cs-nav-outline-trigger', '.ag-cs-sb-more-wrap']) {
+for (const sel of ['.ag-cs-code-fold-btn', '.ag-cs-nav-outline-popover', '.ag-cs-nav-outline-trigger', '.ag-cs-nav-hover-pill', '.ag-cs-sb-more-wrap']) {
 qa(doc, sel).forEach((n) => n.remove());
 }
-for (const k of 'cs-code-folded|cs-code-sticky|perm-selected|perm-sandbox-sep|sub-running|sub-sec-running|overview-running|sp-running|sb-more-hidden|sb-more-item|scrolling|ov-sec-anim|cs-settings-dlg|cs-settings-nav|cs-nav-active'.split(
+for (const k of 'cs-code-folded|cs-code-sticky|perm-selected|perm-sandbox-sep|sub-running|sub-sec-running|overview-running|sp-running|sb-more-hidden|sb-more-item|scrolling|ov-sec-anim|cs-settings-dlg|cs-settings-nav|cs-nav-active|nav-hover|nav-pulse|nav-peak'.split(
 '|'
 )) {
 const a = 'data-ag-' + k;
