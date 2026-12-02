@@ -1162,6 +1162,131 @@ html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-bubble{
 html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-bubble[data-mode="tag"]{
   color:#CBD5E1!important;
 }
+/* === 五宠毛玻璃右键效率快捷菜单 === */
+@keyframes ag-chibi-menu-pop{
+  0%{opacity:0;transform:translate(-50%,6px) scale(.95)}
+  100%{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+html[data-ag-cs-style] .ag-chibi-menu{
+  position:absolute!important;
+  bottom:calc(100% + 8px)!important;
+  transform:translateX(-50%)!important;
+  width:224px!important;
+  padding:6px!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.94)!important;
+  backdrop-filter:blur(14px) saturate(150%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(150%)!important;
+  border:1px solid rgba(15,23,42,.10)!important;
+  box-shadow:0 14px 34px -8px rgba(15,23,42,.18),0 2px 6px rgba(15,23,42,.06)!important;
+  color:#1E293B!important;
+  font-family:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif!important;
+  pointer-events:auto!important;
+  z-index:90!important;
+  animation:ag-chibi-menu-pop .16s cubic-bezier(.22,1.25,.36,1) both!important;
+  user-select:none!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-head{
+  padding:6px 8px 8px!important;
+  margin-bottom:4px!important;
+  border-bottom:1px solid rgba(15,23,42,.07)!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-title{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  font-size:11.5px!important;
+  font-weight:600!important;
+  color:#0F172A!important;
+  line-height:1.3!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-lv{
+  flex-shrink:0!important;
+  font-size:10px!important;
+  font-weight:600!important;
+  padding:1.5px 6px!important;
+  border-radius:999px!important;
+  background:rgba(14,165,233,.11)!important;
+  color:#0284C7!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-xpbar{
+  width:100%!important;
+  height:4px!important;
+  margin:6px 0 4px!important;
+  border-radius:999px!important;
+  background:rgba(15,23,42,.08)!important;
+  overflow:hidden!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-xpbar>i{
+  display:block!important;
+  height:100%!important;
+  min-width:4px!important;
+  border-radius:inherit!important;
+  transition:width .25s ease!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-xpsub{
+  font-size:10px!important;
+  color:#64748B!important;
+  line-height:1.35!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-item{
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  padding:6.5px 9px!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:#1E293B!important;
+  font-family:inherit!important;
+  font-size:11.5px!important;
+  font-weight:500!important;
+  line-height:1.35!important;
+  text-align:left!important;
+  cursor:pointer!important;
+  transition:background .14s ease,color .14s ease!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-item:hover{
+  background:rgba(15,23,42,.055)!important;
+}
+html[data-ag-cs-style] .ag-chibi-menu-item[data-active="1"]{
+  background:rgba(14,165,233,.11)!important;
+  color:#0284C7!important;
+  font-weight:600!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu{
+  background:rgba(22,27,36,.94)!important;
+  border-color:rgba(255,255,255,.11)!important;
+  box-shadow:0 16px 36px -8px rgba(0,0,0,.62),0 2px 6px rgba(0,0,0,.32)!important;
+  color:#F1F5F9!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-head{
+  border-bottom-color:rgba(255,255,255,.08)!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-title{
+  color:#F8FAFC!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-lv{
+  background:rgba(56,189,248,.16)!important;
+  color:#7DD3FC!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-xpbar{
+  background:rgba(255,255,255,.10)!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-xpsub{
+  color:#94A3B8!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-item{
+  color:#E2E8F0!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-item:hover{
+  background:rgba(255,255,255,.08)!important;
+}
+html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-menu-item[data-active="1"]{
+  background:rgba(56,189,248,.16)!important;
+  color:#7DD3FC!important;
+}
 /* === Codex 极简主题 (OpenAI Codex Desktop 1:1 视觉与布局质感) === */
 html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"],
 html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"]>body{

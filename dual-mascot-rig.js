@@ -869,6 +869,8 @@
       feed: ['哇！小鱼干海盐布丁~ 谢谢投喂！', '大肥鱼开心转圈圈~ 好甜！'],
       drag: '哇呀呀~ 大肥鱼浮起来啦！',
       land: '噗通~ 稳稳降落！',
+      overload: '深度思考过热啦！！咕噜噜冒满屏星星泡泡！！✦',
+      greet: 'DeepSeek 大肥鱼游来接班啦~',
     },
     cat: {
       tag: 'Gemini · 哈基米',
@@ -879,6 +881,8 @@
       feed: ['草莓星空小蛋糕！哈基米最爱喵~', '咔嚓咔嚓~ 超级美味！'],
       drag: '喵呜！不要拎着猫尾巴呀~',
       land: '猫咪落地永远优雅 ✦',
+      overload: '呼噜噜噜过载啦！！再撸就要把哈基米撸秃了喵！！♡',
+      greet: '轮到哈基米 C 位登场啦喵~ ✦',
     },
     clawd: {
       tag: 'Claude · 小克',
@@ -889,6 +893,8 @@
       feed: ['红茶配焦糖马卡龙，算你有眼光~', '嗯，甜度刚刚好，谢谢啦。'],
       drag: '喂、喂！书都要掉下来了！',
       land: '整理好裙摆，继续干活吧。',
+      overload: '好、好了啦！！再戳下去头发要乱成一团了啦！✦',
+      greet: '小克就位，把难题交给我吧。',
     },
     dragon: {
       tag: 'Codex · 白龙娘',
@@ -899,6 +905,8 @@
       feed: ['云朵香草棉花糖~ 软乎乎的！', '谢谢投喂，感觉翅膀更轻盈了~'],
       drag: '呼呼~ 要带我飞去哪里呀？',
       land: '轻盈落羽，安全着陆 ✦',
+      overload: '纯白龙角超频闪耀！！全员单测一键绿灯起飞！！✦',
+      greet: '白龙娘展翼待命，随时重构 ✦',
     },
     doubao: {
       tag: '豆包 · 权威解答',
@@ -909,8 +917,124 @@
       feed: ['哇！热乎乎的小红豆包~ 谢谢投喂！', '客观评价：这份小零食满分 10 分！'],
       drag: '等等！我话还没说完呢——',
       land: '整理好红围巾，继续权威输出 ✦',
+      overload: '超级权威演讲模式启动！！一二三四五点给我听完！！✦',
+      greet: '最权威的豆包已就位，请提问！',
     },
   });
+
+  // 五宠 AI 圈相声小剧场脚本（按场上实际存活角色自动筛选匹配）
+  const CHIBI_BANTER_SCRIPTS = Object.freeze([
+    [
+      { kind: 'doubao', text: '我直接用最权威、最全面、最客观的话告诉你…' },
+      { kind: 'whale', text: '等等！先让我深度思考 30 秒再接你这话~' },
+      { kind: 'cat', text: '喵哈哈哈！我都已经写完收工啦~' },
+    ],
+    [
+      { kind: 'doubao', text: '综合多方信息，这个需求核心结论有三点——' },
+      { kind: 'cat', text: '喵！直接把整本仓库塞我大上下文里就行！' },
+    ],
+    [
+      { kind: 'whale', text: '咕噜咕噜，今天这题有点绕，我开深度推理~' },
+      { kind: 'cat', text: '哈基米秒回！想太久要长鱼尾纹啦喵~' },
+    ],
+    [
+      { kind: 'doubao', text: '用最直白的话评价：这段代码写得非常扎实！' },
+      { kind: 'clawd', text: '嗯…其实还可以再拆两个更优雅的函数。' },
+    ],
+    [
+      { kind: 'doubao', text: '客观来说，咱们这套极简界面满分 10 分！' },
+      { kind: 'dragon', text: '承蒙夸奖，纯白龙息随时护航零报错 ✦' },
+    ],
+    [
+      { kind: 'clawd', text: '先写清晰设计文档，再一步步优雅落地。' },
+      { kind: 'dragon', text: '我直接一把梭哈跑通单测再说 ✦' },
+    ],
+    [
+      { kind: 'cat', text: '喵呜~ 一起蹲在输入框上看代码好开心！' },
+      { kind: 'clawd', text: '嘘，小声点，别挡住主人的视线啦。' },
+    ],
+    [
+      { kind: 'whale', text: '咕噜！我闻到 Bug 躲在异步回调里了！' },
+      { kind: 'dragon', text: '锁定坐标，纯白龙息精准清除 ✦' },
+    ],
+    [
+      { kind: 'doubao', text: '顺便权威提醒一句：记得多喝温水，别久坐哦~' },
+      { kind: 'whale', text: '对对对！大肥鱼也最喜欢喝水了咕噜~' },
+    ],
+    [
+      { kind: 'cat', text: '主人敲键盘的手速今天好快喵！' },
+      { kind: 'doubao', text: '客观统计：当前生产效率已超越 99% 的人类！' },
+    ],
+  ]);
+
+  const CHIBI_BOND_STORAGE_KEY = 'ag-prism:mascot-bond.v1';
+  const CHIBI_BOND_TIERS = Object.freeze([
+    { lv: 1, min: 0, next: 15, title: '初遇' },
+    { lv: 2, min: 15, next: 40, title: '摸鱼搭子' },
+    { lv: 3, min: 40, next: 90, title: '默契拍档' },
+    { lv: 4, min: 90, next: 170, title: '核心主力' },
+    { lv: 5, min: 170, next: 170, title: '满级羁绊' },
+  ]);
+
+  /**
+   * 根据角色累计好感度经验值计算当前羁绊等级、称号及升级进度。
+   *
+   * @param {number} rawXp - 累计好感度经验值
+   * @returns {{ lv: number, title: string, xp: number, min: number, next: number, pct: number }} 等级与进度信息
+   */
+  function resolveBondTier(rawXp) {
+    const xp = max(0, floor(Number(rawXp) || 0));
+    let tier = CHIBI_BOND_TIERS[0];
+    for (let i = CHIBI_BOND_TIERS.length - 1; i >= 0; i--) {
+      if (xp >= CHIBI_BOND_TIERS[i].min) {
+        tier = CHIBI_BOND_TIERS[i];
+        break;
+      }
+    }
+    const span = max(1, tier.next - tier.min);
+    const pct = tier.lv >= 5 ? 100 : clamp(round(((xp - tier.min) / span) * 100), 0, 100);
+    return { lv: tier.lv, title: tier.title, xp, min: tier.min, next: tier.next, pct };
+  }
+
+  /**
+   * 在萌娘头顶绘制精致悬浮迷你金皇冠（好感度 Lv.4 及以上解锁的矢量头饰）。
+   *
+   * @param {CanvasRenderingContext2D} ctx - 2D 绘图上下文
+   * @param {number} cx - 皇冠中心 X 坐标
+   * @param {number} cy - 皇冠底边 Y 坐标
+   * @param {number} scale - 缩放比例
+   * @param {number} tSec - 连续时间（秒，用于微妙闪光）
+   * @returns {void}
+   */
+  function drawMiniCrown(ctx, cx, cy, scale, tSec) {
+    ctx.save();
+    ctx.translate(cx, cy + sin(tSec * 3.1) * 1.4);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.moveTo(-7, 2);
+    ctx.lineTo(-8.5, -5.5);
+    ctx.lineTo(-3.2, -1.2);
+    ctx.lineTo(0, -7.2);
+    ctx.lineTo(3.2, -1.2);
+    ctx.lineTo(8.5, -5.5);
+    ctx.lineTo(7, 2);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, -7.5, 0, 2.5);
+    grad.addColorStop(0, '#FEF08A');
+    grad.addColorStop(0.55, '#FACC15');
+    grad.addColorStop(1, '#D97706');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(146, 64, 14, 0.72)';
+    ctx.stroke();
+    // 顶部迷你红宝石点缀
+    ctx.fillStyle = '#F43F5E';
+    ctx.beginPath();
+    ctx.arc(0, -1.4, 1.45, 0, PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
   /**
    * 绘制平滑矢量小爱心路径（取代粗大马赛克像素爱心）。
@@ -931,21 +1055,111 @@
 
   /**
    * 为高清 Q 版萌娘绘制全平滑矢量互动特效层（取代旧版像素马赛克道具与符号）。
-   * 根据当前姿势（开心/摸头/睡觉/拖拽/写代码）渲染丝滑 60fps 漂浮爱心、角色专属星光/水滴/花瓣与柔光 Zzz。
+   * 根据当前姿势及扩展互动状态（开心/过载连击/晕圈碰撞/高速涡轮/睡觉/拖拽/好感度头饰）渲染 60fps 矢量粒子与头饰。
    *
    * @param {CanvasRenderingContext2D} ctx - 2D 绘图上下文
    * @param {number} drawW - 角色绘制宽度
    * @param {number} drawH - 角色绘制高度
-   * @param {string} kind - 角色标识（whale/cat/clawd/dragon）
+   * @param {string} kind - 角色标识（whale/cat/clawd/dragon/doubao）
    * @param {string} pose - 当前动作名
    * @param {boolean} isHappy - 是否处于开心/摸头状态
    * @param {boolean} isSleep - 是否处于睡眠/打盹状态
    * @param {boolean} isDangle - 是否处于悬空拖拽状态
    * @param {number} tSec - 连续高精度时间（秒）
+   * @param {object} [extra={}] - 扩展互动态（bondLv/isOverload/isDizzy/isTurbo/isTyping）
    * @returns {void}
    */
-  function drawChibiVectorEffects(ctx, drawW, drawH, kind, pose, isHappy, isSleep, isDangle, tSec) {
+  function drawChibiVectorEffects(ctx, drawW, drawH, kind, pose, isHappy, isSleep, isDangle, tSec, extra = {}) {
     const p = CHIBI_PERSONAS[kind] || CHIBI_PERSONAS.clawd;
+    const bondLv = Number(extra.bondLv || 1);
+
+    // 1. 好感度解锁矢量头饰（纯 Canvas 2D 零显存开销）
+    if (!isSleep && !isDangle) {
+      if (bondLv >= 4) {
+        drawMiniCrown(ctx, 0, -drawH - 2, 0.85, tSec);
+      } else if (bondLv === 3) {
+        ctx.save();
+        ctx.globalAlpha = 0.86;
+        ctx.fillStyle = p.accent;
+        traceFourStar(ctx, drawW * 0.28, -drawH + 2 + sin(tSec * 2.8) * 1.4, 3.6, 1.3);
+        ctx.fill();
+        ctx.restore();
+      } else if (bondLv === 2) {
+        ctx.save();
+        ctx.globalAlpha = 0.45 + 0.35 * sin(tSec * 2.5);
+        ctx.fillStyle = p.accent2;
+        ctx.beginPath();
+        ctx.arc(drawW * 0.3, -drawH + 5, 1.8, 0, PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (bondLv >= 5) {
+        for (let k = 0; k < 2; k++) {
+          const ang = tSec * 2.1 + k * PI;
+          const ox = cos(ang) * (drawW * 0.42);
+          const oy = -drawH + 2 + sin(ang * 2) * 2.8;
+          ctx.save();
+          ctx.globalAlpha = 0.82;
+          ctx.fillStyle = k === 0 ? '#FACC15' : p.accent;
+          traceFourStar(ctx, ox, oy, 2.8, 1.0);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    // 2. 连击 5x 过载爆发（满屏彩星与爱心）
+    if (extra.isOverload) {
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * PI * 2 + tSec * 3.4;
+        const rad = 14 + ((tSec * 22 + i * 5) % 14);
+        const px = cos(ang) * rad;
+        const py = -drawH * 0.68 + sin(ang) * (rad * 0.65);
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = i % 3 === 0 ? '#FB7185' : i % 3 === 1 ? '#FACC15' : p.accent;
+        if (i % 2 === 0) {
+          traceSmoothHeart(ctx, px, py, 3.3);
+        } else {
+          traceFourStar(ctx, px, py, 3.8, 1.3);
+        }
+        ctx.fill();
+        ctx.restore();
+      }
+      return;
+    }
+
+    // 3. 碰碰车碰撞晕圈（两颗旋转小金星）
+    if (extra.isDizzy) {
+      for (let i = 0; i < 2; i++) {
+        const ang = tSec * 7.2 + i * PI;
+        const ox = cos(ang) * 14;
+        const oy = -drawH + 2 + sin(ang) * 3.8;
+        ctx.save();
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = i === 0 ? '#FACC15' : '#38BDF8';
+        traceFourStar(ctx, ox, oy, 3.6, 1.3);
+        ctx.fill();
+        ctx.restore();
+      }
+      return;
+    }
+
+    // 4. 高速输出涡轮火花（tps >= 90）
+    if (extra.isTurbo) {
+      for (let i = 0; i < 3; i++) {
+        const phase = (tSec * 2.4 + i * 0.33) % 1;
+        const sx = (i - 1) * (drawW * 0.36);
+        const sy = -drawH * 0.35 - phase * (drawH * 0.72);
+        ctx.save();
+        ctx.globalAlpha = sin(phase * PI) * 0.88;
+        ctx.fillStyle = i === 1 ? '#FACC15' : p.accent;
+        traceFourStar(ctx, sx, sy, 3.4, 1.15);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     if (isHappy) {
       for (let i = 0; i < 3; i++) {
         const phase = (tSec * 1.25 + i * 0.33) % 1;
@@ -1059,26 +1273,40 @@
       const isWalk = legKey === 'walkA' || legKey === 'walkB';
       const isHappy = pose === 'happy' || pose === 'pet' || pose === 'wow' || eyeKey === 'happy';
       const isDangle = pose === 'dangle';
+      const isOverload = Boolean(meta.isOverload);
+      const isDizzy = Boolean(meta.isDizzy);
+      const isTyping = Boolean(meta.isTyping);
+      const isTurbo = Boolean(meta.isTurbo);
       const tSec = nowMs() / 1000;
 
-      // 连续 60fps 柔滑呼吸、迈步蹦跶与开心弹跳动力学（告别 10fps 离散像素跳帧）
-      const breath = sin(tSec * (isSleep ? 2.1 : 3.2));
-      const dynScaleX = scaleX * (1 - breath * (isSleep ? 0.024 : 0.015)) * (isHappy ? 1.03 : 1);
+      // 连续 60fps 柔滑呼吸、敲键围观、过载连击与碰碰车动力学
+      const breath = sin(tSec * (isSleep ? 2.1 : isTurbo ? 5.2 : 3.2));
+      const dynScaleX = scaleX * (1 - breath * (isSleep ? 0.024 : 0.015)) * (isHappy || isOverload ? 1.04 : 1);
       const dynScaleY =
         (isFlat ? scaleY * 0.52 : isSleep ? scaleY * 0.86 : scaleY) *
         (1 + breath * (isSleep ? 0.030 : 0.022));
-      const hopY = isWalk
-        ? -abs(sin(tSec * 9.5)) * 4.2
-        : isHappy
-          ? -abs(sin(tSec * 7.8)) * 5.2
-          : 0;
-      const tiltRad = isWalk
-        ? sin(tSec * 9.5) * 0.075
-        : isDangle
-          ? sin(tSec * 6.5) * 0.14
+      const hopY = isOverload
+        ? -abs(sin(tSec * 11.5)) * 7.5
+        : isWalk
+          ? -abs(sin(tSec * 9.5)) * 4.2
           : isHappy
-            ? sin(tSec * 7.2) * 0.055
-            : sin(tSec * 1.9) * 0.016;
+            ? -abs(sin(tSec * 7.8)) * 5.2
+            : isTyping && !isSleep
+              ? -abs(sin(tSec * 10.5)) * 2.1
+              : 0;
+      const tiltRad = isDizzy
+        ? sin(tSec * 13) * 0.13
+        : isOverload
+          ? sin(tSec * 10.5) * 0.09
+          : isWalk
+            ? sin(tSec * 9.5) * 0.075
+            : isDangle
+              ? sin(tSec * 6.5) * 0.14
+              : isHappy
+                ? sin(tSec * 7.2) * 0.055
+                : isTyping && !isSleep
+                  ? sin(tSec * 11.5) * 0.042
+                  : sin(tSec * 1.9) * 0.016;
 
       const maxAvailH = max(46, groundY - 3);
       const drawH = min(kind === 'doubao' ? 60 : 68, maxAvailH);
@@ -1103,8 +1331,14 @@
       ctx.scale(dynScaleX, dynScaleY);
       ctx.drawImage(spriteImg, -drawW / 2, -drawH, drawW, drawH);
 
-      // 纯平滑矢量互动特效层（零像素马赛克）
-      drawChibiVectorEffects(ctx, drawW, drawH, kind, pose, isHappy, isSleep, isDangle, tSec);
+      // 纯平滑矢量互动特效层（含好感度皇冠头饰/过载爆发/晕圈/涡轮火花）
+      drawChibiVectorEffects(ctx, drawW, drawH, kind, pose, isHappy, isSleep, isDangle, tSec, {
+        bondLv: meta.bondLv || 1,
+        isOverload,
+        isDizzy,
+        isTurbo,
+        isTyping,
+      });
       ctx.restore();
       return;
     }
@@ -2668,6 +2902,7 @@
       mc._ctx = isFn(cv.getContext) ? (cv._ctx = cv.getContext('2d')) : null;
       mc.lastFrameKey = null;
     };
+    const cleanups = [];
     const dropPtrCleanup = (e) => {
       if (!isFn(e._pointerCleanup)) return;
       const idx = cleanups.indexOf(e._pointerCleanup);
@@ -2761,6 +2996,447 @@
         if (actor.el) actor.el.removeAttribute('data-chibi-anim');
       }, animName === 'spin' ? 660 : 520);
     };
+
+    // ── 五宠全套互动玩法系统（相声小剧场 / 工作流联动 / Combo & 碰碰车 & 追光标 / 右键效率菜单 / 好感度养成）──
+    let lastTypingAt = 0;
+    let lastQuotaAlertAt = 0;
+    let lastCodeCopyBubbleAt = 0;
+    let lastBanterAt = 0;
+    let banterSeqTimers = [];
+    let banterScheduleTimer = null;
+    let cursorChaseOn = false;
+    let chasePtrClientX = null;
+    let reminderTimer = null;
+    let reminderEndAt = 0;
+    let reminderKind = '';
+    let menuEl = null;
+    let menuActor = null;
+    let menuOutsideOff = null;
+
+    /**
+     * 判断当前是否处于「全套互动」玩法模式（在设置中切为「安静陪伴」时关闭扩展玩法）。
+     *
+     * @returns {boolean} 是否启用全套互动玩法
+     */
+    const isPlayFull = () => doc?.documentElement?.getAttribute?.('data-ag-cs-mascot-play') !== 'quiet';
+
+    /**
+     * 读取本地存储的五宠好感度经验表（< 400B 纯轻量 JSON）。
+     *
+     * @returns {Record<string, number>} 各角色种类的累计好感度经验映射
+     */
+    const readBondMap = () => {
+      try {
+        const raw = win?.localStorage?.getItem?.(CHIBI_BOND_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    };
+
+    let bondMap = readBondMap();
+
+    /**
+     * 将好感度经验表持久化写入 localStorage。
+     *
+     * @returns {void}
+     */
+    const saveBondMap = () => {
+      try {
+        win?.localStorage?.setItem?.(CHIBI_BOND_STORAGE_KEY, JSON.stringify(bondMap));
+      } catch {}
+    };
+
+    /**
+     * 获取指定角色的当前好感度等级与进度信息。
+     *
+     * @param {string} kind - 角色种类（clawd/cat/dragon/whale/doubao）
+     * @returns {{ lv: number, title: string, xp: number, min: number, next: number, pct: number }} 当前羁绊状态
+     */
+    const getKindBond = (kind) => resolveBondTier(bondMap[kind] || 0);
+
+    /**
+     * 为指定角色增加好感度经验值；若触发升级则播放金光欢呼并弹出解锁提示气泡。
+     *
+     * @param {object} actor - 桌宠实体对象
+     * @param {number} delta - 新增经验值
+     * @param {boolean} [silent=false] - 是否静默累加不打断当前台词
+     * @returns {{ lv: number, leveledUp: boolean }} 更新后的等级与是否升级标志
+     */
+    const addBondXp = (actor, delta, silent = false) => {
+      if (!actor || !actor.kind || !isPlayFull()) return { lv: 1, leveledUp: false };
+      const prev = getKindBond(actor.kind);
+      bondMap[actor.kind] = max(0, floor((Number(bondMap[actor.kind]) || 0) + delta));
+      saveBondMap();
+      const next = getKindBond(actor.kind);
+      const leveledUp = next.lv > prev.lv;
+      if (leveledUp && !silent) {
+        triggerChibiAnim(actor, 'spin');
+        const rewardHint = next.lv === 4 ? '解锁迷你金皇冠 👑' : next.lv === 5 ? '解锁星环满级皇冠 ✦' : `升级「${next.title}」✦`;
+        showChibiBubble(actor, `好感度升至 Lv.${next.lv}！${rewardHint}`, 'say', 3200);
+        startClip(actor, 'happy', 2200, { sym: 'spark' });
+      }
+      return { lv: next.lv, leveledUp };
+    };
+
+    /**
+     * 读取缓存的最新吞吐速率（零额外轮询），用于触发高速输出涡轮火花。
+     *
+     * @returns {number} 最近一次有效 TPS 数值，无数据时返回 0
+     */
+    const readLatestTps = () => {
+      try {
+        const m = win?.__agPrismMetricsLast;
+        if (!m || typeof m.values !== 'function') return 0;
+        let best = 0;
+        for (const rec of m.values()) {
+          const t = Number(rec?.snap?.speed?.latestTps ?? rec?.snap?.speed?.tps ?? 0);
+          if (isFin(t) && t > best) best = t;
+        }
+        return best;
+      } catch {
+        return 0;
+      }
+    };
+
+    /**
+     * 清理当前正在排队的相声小剧场定时器。
+     *
+     * @returns {void}
+     */
+    const clearBanterSeq = () => {
+      while (banterSeqTimers.length) clearTimeout(banterSeqTimers.pop());
+    };
+
+    /**
+     * 触发一场五宠 AI 圈相声小剧场（自动匹配场上已出场的角色，若仅 1 位则说单口金句）。
+     *
+     * @param {boolean} [manual=false] - 是否由用户主动点击菜单触发
+     * @returns {boolean} 是否成功触发小剧场
+     */
+    const triggerChibiBanter = (manual = false) => {
+      if (disposed || (!manual && !isPlayFull())) return false;
+      const mains = activeMainActors().filter((a) => !a.dragging && a.el);
+      if (!mains.length) return false;
+      const byKind = new Map();
+      for (const a of mains) byKind.set(a.kind, a);
+      const eligible = CHIBI_BANTER_SCRIPTS.filter((sc) => sc.every((line) => byKind.has(line.kind)));
+      clearBanterSeq();
+      lastBanterAt = nowMs();
+      if (!eligible.length) {
+        const solo = mains[floor(random() * mains.length)];
+        const p = CHIBI_PERSONAS[solo.kind];
+        if (!p) return false;
+        triggerChibiAnim(solo, 'jelly');
+        showChibiBubble(solo, p.pet[floor(random() * p.pet.length)], 'say', 2600);
+        return true;
+      }
+      const script = eligible[floor(random() * eligible.length)];
+      script.forEach((step, idx) => {
+        const tid = setTimeout(() => {
+          if (disposed) return;
+          const target = byKind.get(step.kind);
+          if (!target || target.dragging) return;
+          triggerChibiAnim(target, idx === script.length - 1 ? 'jelly' : 'jelly');
+          showChibiBubble(target, step.text, 'say', 2800);
+          startClip(target, 'happy', 1100, { sym: idx === 0 ? 'note' : 'spark' });
+          if (idx === script.length - 1) addBondXp(target, 1, true);
+        }, idx * 2350);
+        banterSeqTimers.push(tid);
+      });
+      return true;
+    };
+
+    /**
+     * 安排下一次自然空闲相声小剧场（间隔 46–74 秒，窗口失焦/打盹/流式输出时自动顺延）。
+     *
+     * @returns {void}
+     */
+    const scheduleBanterTimer = () => {
+      if (banterScheduleTimer) { clearTimeout(banterScheduleTimer); banterScheduleTimer = null; }
+      if (disposed) return;
+      const delay = 46000 + floor(random() * 28000);
+      banterScheduleTimer = setTimeout(() => {
+        banterScheduleTimer = null;
+        if (disposed) return;
+        const canChat =
+          isPlayFull() &&
+          !reducedMotion &&
+          !dozing &&
+          !streaming &&
+          !isWindowBlurred() &&
+          !isHostSleeping() &&
+          !isDocHidden() &&
+          yieldMode !== 'peek' &&
+          !menuEl &&
+          activeMainActors().length >= 2 &&
+          nowMs() - lastBanterAt > 35000;
+        if (canChat) triggerChibiBanter(false);
+        scheduleBanterTimer();
+      }, delay);
+    };
+    scheduleBanterTimer();
+
+    /**
+     * 安全将 `/compact` 指令填入当前对话输入框并同步复制到剪贴板。
+     *
+     * @param {object} actor - 触发该操作的桌宠实体（用于气泡反馈）
+     * @returns {void}
+     */
+    const triggerCompactInsert = (actor) => {
+      const sel = '[data-testid="lexical-editor"],[contenteditable="true"],textarea';
+      const ed = doc?.querySelector?.(sel);
+      let ok = false;
+      if (ed) {
+        try {
+          ed.focus?.();
+          if (/TEXTAREA|INPUT/.test(ed.tagName)) {
+            ed.value = '/compact';
+            ed.dispatchEvent?.(new (win?.Event || Event)('input', { bubbles: true }));
+            ok = true;
+          } else if (doc?.execCommand?.('insertText', false, '/compact')) {
+            ok = true;
+          } else {
+            ed.textContent = '/compact';
+            ok = true;
+          }
+        } catch {}
+      }
+      try { win?.navigator?.clipboard?.writeText?.('/compact'); } catch {}
+      if (actor) {
+        triggerChibiAnim(actor, 'jelly');
+        showChibiBubble(actor, ok ? '已帮你填入 /compact，回车即可瘦身 ✦' : '已复制 /compact 到剪贴板啦 ✦', 'say', 2600);
+      }
+    };
+
+    /**
+     * 取消当前正在运行的番茄钟 / 喝水倒计时提醒。
+     *
+     * @returns {void}
+     */
+    const cancelChibiReminder = () => {
+      if (reminderTimer) { clearTimeout(reminderTimer); reminderTimer = null; }
+      reminderEndAt = 0;
+      reminderKind = '';
+    };
+
+    /**
+     * 启动轻量番茄钟或久坐喝水倒计时提醒（单个 setTimeout，等待期间 0% CPU）。
+     *
+     * @param {'pomodoro'|'water'} kind - 提醒类型（pomodoro=25分钟番茄钟，water=45分钟喝水）
+     * @param {object} actor - 发起提醒的桌宠实体
+     * @returns {void}
+     */
+    const startChibiReminder = (kind, actor) => {
+      cancelChibiReminder();
+      const mins = kind === 'water' ? 45 : 25;
+      reminderKind = kind;
+      reminderEndAt = Date.now() + mins * 60 * 1000;
+      if (actor) {
+        triggerChibiAnim(actor, 'jelly');
+        showChibiBubble(actor, kind === 'water' ? '💧 45 分钟喝水提醒已开启，到点叫你~' : '🍅 25 分钟专注番茄钟已启动，一起冲！', 'say', 2600);
+      }
+      reminderTimer = setTimeout(() => {
+        reminderTimer = null;
+        const doneKind = reminderKind;
+        reminderEndAt = 0;
+        reminderKind = '';
+        if (disposed) return;
+        const mains = activeMainActors();
+        mains.forEach((a, i) => {
+          triggerChibiAnim(a, 'spin');
+          startClip(a, 'happy', 2600, { sym: 'spark' });
+          if (i === 0) {
+            showChibiBubble(
+              a,
+              doneKind === 'water' ? '💧 写代码 45 分钟啦！快喝口温水伸个懒腰~' : '🍅 25 分钟番茄时间到！休息 5 分钟犒劳一下自己~',
+              'say',
+              5200
+            );
+          }
+        });
+      }, mins * 60 * 1000);
+    };
+
+    /**
+     * 关闭当前打开的桌宠右键快捷菜单并移除外部点击监听。
+     *
+     * @returns {void}
+     */
+    const closeChibiMenu = () => {
+      if (menuOutsideOff) { try { menuOutsideOff(); } catch {} menuOutsideOff = null; }
+      if (menuEl) { try { menuEl.remove(); } catch {} menuEl = null; }
+      menuActor = null;
+    };
+
+    /**
+     * 在指定桌宠上方打开精致的毛玻璃右键效率快捷菜单（展示好感度等级与 5 项快捷动作）。
+     *
+     * @param {object} actor - 被右键点击的桌宠实体
+     * @returns {void}
+     */
+    const openChibiMenu = (actor) => {
+      if (!actor || !actor.el || !hostEl) return;
+      if (menuActor === actor && menuEl) { closeChibiMenu(); return; }
+      closeChibiMenu();
+      const persona = CHIBI_PERSONAS[actor.kind] || CHIBI_PERSONAS.clawd;
+      const bond = getKindBond(actor.kind);
+
+      const menu = markNoTrOwned(doc.createElement('div'));
+      menu.className = 'ag-chibi-menu';
+      menu.setAttribute('role', 'menu');
+      menu.setAttribute('data-mascot-kind', actor.kind);
+      menu.addEventListener('pointerdown', (e) => e.stopPropagation());
+      menu.addEventListener('click', (e) => e.stopPropagation());
+
+      // 顶部好感度名片栏
+      const head = markNoTrOwned(doc.createElement('div'));
+      head.className = 'ag-chibi-menu-head';
+      const titleRow = markNoTrOwned(doc.createElement('div'));
+      titleRow.className = 'ag-chibi-menu-title';
+      const nameSpan = markNoTrOwned(doc.createElement('span'));
+      nameSpan.textContent = persona.tag;
+      const lvBadge = markNoTrOwned(doc.createElement('span'));
+      lvBadge.className = 'ag-chibi-menu-lv';
+      lvBadge.textContent = `Lv.${bond.lv} ${bond.title}`;
+      titleRow.appendChild(nameSpan);
+      titleRow.appendChild(lvBadge);
+
+      const barWrap = markNoTrOwned(doc.createElement('div'));
+      barWrap.className = 'ag-chibi-menu-xpbar';
+      const barFill = markNoTrOwned(doc.createElement('i'));
+      barFill.style.width = `${bond.pct}%`;
+      barFill.style.background = `linear-gradient(90deg, ${persona.accent}, ${persona.accent2})`;
+      barWrap.appendChild(barFill);
+
+      const xpSub = markNoTrOwned(doc.createElement('div'));
+      xpSub.className = 'ag-chibi-menu-xpsub';
+      const remMins = reminderEndAt > Date.now() ? max(1, ceil((reminderEndAt - Date.now()) / 60000)) : 0;
+      xpSub.textContent = remMins
+        ? `好感 ${bond.xp}${bond.lv < 5 ? '/' + bond.next : ' MAX'} · ${reminderKind === 'water' ? '💧' : '🍅'} 剩 ${remMins}m`
+        : `好感 ${bond.xp}${bond.lv < 5 ? ' / ' + bond.next : ' (满级皇冠已解锁 👑)'}`;
+      head.appendChild(titleRow);
+      head.appendChild(barWrap);
+      head.appendChild(xpSub);
+      menu.appendChild(head);
+
+      const addItem = (label, onClick, active = false) => {
+        const b = markNoTrOwned(doc.createElement('button'));
+        b.type = 'button';
+        b.className = 'ag-chibi-menu-item';
+        if (active) b.setAttribute('data-active', '1');
+        b.textContent = label;
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeChibiMenu();
+          onClick();
+        });
+        menu.appendChild(b);
+      };
+
+      addItem('🍖 投喂小零食 (+4 好感)', () => {
+        const feedLine = persona.feed[floor(random() * persona.feed.length)];
+        triggerChibiAnim(actor, 'jelly');
+        showChibiBubble(actor, feedLine, 'say', 2600);
+        startClip(actor, 'happy', 1800, { sym: 'heart' });
+        addBondXp(actor, 4);
+      });
+      addItem('🎭 来段五宠相声小剧场', () => { triggerChibiBanter(true); });
+      addItem(cursorChaseOn ? '🎯 追光标玩耍：已开启（点击关闭）' : '🎯 追光标玩耍：已关闭（点击开启）', () => {
+        cursorChaseOn = !cursorChaseOn;
+        triggerChibiAnim(actor, 'jelly');
+        showChibiBubble(actor, cursorChaseOn ? '逗猫棒模式开启！晃晃鼠标来追我呀~' : '好哒，乖乖回原位陪你写代码~', 'say', 2200);
+        if (!cursorChaseOn) resetHomePositions(true);
+      }, cursorChaseOn);
+      if (reminderEndAt > Date.now()) {
+        addItem(`⏹ 取消${reminderKind === 'water' ? '喝水' : '番茄钟'}提醒（剩 ${remMins}m）`, () => {
+          cancelChibiReminder();
+          showChibiBubble(actor, '已取消定时提醒~', 'say', 1800);
+        }, true);
+      } else {
+        addItem('🍅 开启 25 分钟番茄钟', () => startChibiReminder('pomodoro', actor));
+        addItem('💧 开启 45 分钟喝水提醒', () => startChibiReminder('water', actor));
+      }
+      addItem('🧹 一键填入 /compact', () => triggerCompactInsert(actor));
+
+      // 定位在当前角色正上方，并夹紧在舞台水平范围内防止出界
+      const stageW = max(240, hostEl.clientWidth || 640);
+      const anchorX = clamp(actor.x + 48, 108, max(108, stageW - 108));
+      menu.style.left = `${round(anchorX)}px`;
+      hostEl.appendChild(menu);
+      menuEl = menu;
+      menuActor = actor;
+
+      const onOutside = (ev) => { if (menuEl && !menuEl.contains(ev.target)) closeChibiMenu(); };
+      const onKey = (ev) => { if (ev.key === 'Escape') closeChibiMenu(); };
+      doc.addEventListener('pointerdown', onOutside, true);
+      doc.addEventListener('keydown', onKey, true);
+      menuOutsideOff = () => {
+        doc.removeEventListener('pointerdown', onOutside, true);
+        doc.removeEventListener('keydown', onKey, true);
+      };
+    };
+
+    /**
+     * 追光标模式下在主心跳中平滑引导桌宠沿输入框顶部排成一队追随指针。
+     *
+     * @param {number} now - 当前高精度时间戳
+     * @returns {void}
+     */
+    const stepCursorChase = (now) => {
+      if (!cursorChaseOn || !isPlayFull() || chasePtrClientX == null || !hostEl || dozing || reducedMotion) return;
+      const hr = hostEl.getBoundingClientRect?.();
+      if (!hr || hr.width <= 0) return;
+      const localTarget = chasePtrClientX - hr.left - 48;
+      const mains = activeMainActors();
+      const { minAx, maxAx } = actorBoundsX();
+      let movedAny = false;
+      mains.forEach((a, idx) => {
+        if (a.dragging || a.ballisticActive || a.stackedOn || a.y < -1) return;
+        const offset = (idx - (mains.length - 1) * 0.5) * 44;
+        const goal = clamp(localTarget + offset, minAx, maxAx);
+        const diff = goal - a.x;
+        if (abs(diff) > 3) {
+          const step = clamp(diff * 0.22, -7.5, 7.5);
+          a.x = clamp(a.x + step, minAx, maxAx);
+          a.mirror = diff < 0;
+          a.faceDir = diff < 0 ? 'left' : 'right';
+          applyActorTransform(a, now);
+          movedAny = true;
+        }
+      });
+      if (movedAny) renderAllFrames(now);
+    };
+
+    // 轻量敲键围观监听（被动 + 280ms 节流，零 DOM 写入）与追光标指针追踪
+    const onPlayKeyDown = (ev) => {
+      if (disposed || !isPlayFull() || reducedMotion) return;
+      const t = ev?.target;
+      if (!t || (!t.isContentEditable && t.tagName !== 'TEXTAREA' && !t.closest?.('[contenteditable="true"]'))) return;
+      const n = nowMs();
+      if (n - lastTypingAt > 280) {
+        lastTypingAt = n;
+        if (dozing) wakeUp();
+      }
+    };
+    const onChasePointerMove = (ev) => {
+      if (!cursorChaseOn || !isPlayFull()) return;
+      chasePtrClientX = ev.clientX;
+    };
+    if (doc?.addEventListener) {
+      doc.addEventListener('keydown', onPlayKeyDown, { passive: true, capture: true });
+      doc.addEventListener('pointermove', onChasePointerMove, { passive: true });
+      cleanups.push(() => {
+        doc.removeEventListener('keydown', onPlayKeyDown, true);
+        doc.removeEventListener('pointermove', onChasePointerMove);
+        clearBanterSeq();
+        if (banterScheduleTimer) { clearTimeout(banterScheduleTimer); banterScheduleTimer = null; }
+        cancelChibiReminder();
+        closeChibiMenu();
+      });
+    }
 
     const createActorDom = (actor, beforeNode = null) => {
       if (actor.el) return;
@@ -2929,7 +3605,6 @@
       return true;
     };
 
-    const cleanups = [];
     const MASCOT_DRAG_ATTR = 'data-ag-cs-mascot-drag';
     const RESIZE_ATTR = 'data-ag-cs-resizing';
     let rootMascotDragAttr = false;
@@ -3874,9 +4549,16 @@
         const earSparkPhase = isChromaCat ? floor(tickIdx / 2) % 10 : -1;
         const flip = inspectState ? inspectState.mirror : !!a.mirror;
         const snappedTy = round(Number(nodOffset || 0) / PX) * PX;
+        const playFull = isPlayFull();
+        const bondLv = playFull ? getKindBond(a.kind).lv : 1;
+        const isOverload = playFull && Boolean(a._overloadUntil && now < a._overloadUntil);
+        const isDizzy = playFull && Boolean(a._dizzyUntil && now < a._dizzyUntil);
+        const isTyping = playFull && !reducedMotion && !dozing && (now - lastTypingAt < 1200);
+        const isTurbo = playFull && !reducedMotion && streaming && readLatestTps() >= 90;
+        const playActiveFx = isOverload || isDizzy || isTyping || isTurbo;
         const rc = a.lastRender, cw = a.canvas.width, ch = a.canvas.height;
-        const ek = !inspectState && !st && !a.dragging && !a.ballisticActive && !a.leap && !(a.y < -3) && (effectivePose === 'idle' || effectivePose === 'sleep' || effectivePose === 'loaf')
-          ? [effectivePose, effectivePose === 'idle' ? (a.kind === 'clawd' || reducedMotion ? 0 : floor(localTick / 3) & 1) : effectivePose === 'loaf' && a.kind === 'cat' ? (floor(localTick / 4) & 1) : 0, sym, blinkStage, breath, earTwitch, clawSnap, eyeScan, crystalActive && (cBob ? 2 : 1), noSh, flip, hasRider, isChromaCat && `${phaseBucket}_${earSparkPhase}`, rimSig, eSig, round(a.x), round(a.stackedOn ? footYOf(a) : (a.y || 0))].join('|')
+        const ek = !inspectState && !st && !playActiveFx && !a.dragging && !a.ballisticActive && !a.leap && !(a.y < -3) && (effectivePose === 'idle' || effectivePose === 'sleep' || effectivePose === 'loaf')
+          ? [effectivePose, effectivePose === 'idle' ? (a.kind === 'clawd' || reducedMotion ? 0 : floor(localTick / 3) & 1) : effectivePose === 'loaf' && a.kind === 'cat' ? (floor(localTick / 4) & 1) : 0, sym, blinkStage, breath, earTwitch, clawSnap, eyeScan, crystalActive && (cBob ? 2 : 1), noSh, flip, hasRider, isChromaCat && `${phaseBucket}_${earSparkPhase}`, bondLv >= 2 && !reducedMotion && !dozing ? `${bondLv}_${localTick & 3}` : bondLv, rimSig, eSig, round(a.x), round(a.stackedOn ? footYOf(a) : (a.y || 0))].join('|')
           : null;
         if (ek && rc.poseKey === effectivePose && rc.ek === ek && rc.cw === cw && rc.ch === ch) {
           perfStats.canvasSkips += 1; perfStats.evalSkips += 1; continue;
@@ -3888,6 +4570,9 @@
           crystal: crystalActive, crystalBob: cBob, eyeScan, noShadow: noSh,
           dir: a.faceDir || (a.vx < 0 || a.patrolDir < 0 ? 'left' : 'right'),
         });
+        if (layers && layers.__chibiMeta) {
+          Object.assign(layers.__chibiMeta, { bondLv, isOverload, isDizzy, isTyping, isTurbo });
+        }
 
         if (
           isChromaCat &&
@@ -3901,7 +4586,12 @@
         const [bLv, bDir] = inspectState ? [0, 0] : evalRimQ(a);
         const hL = inspectState ? null : a.dragging || a.ballisticActive ? (a._habL || null) : evalActorHabLight(a, curHabMode, true);
         const hLv = hL ? hL.lv : 0, hDir = hL ? hL.dir : 0, hTone = hL ? hL.tone : 'amber', hDark = hL ? hL.dark : true;
-        const tintState = `${a.kind}:${crystalActive ? 1 : 0}:${rulerOn ? 1 : 0}:${isChromaCat ? `p${phaseBucket}_${earSparkPhase}` : '0'}${bLv ? `:r${bLv}_${bDir}_${rim.t}_${rim.d ? 1 : 0}` : ''}${hLv ? `:h${hLv}_${hDir}_${hTone}_${hDark ? 1 : 0}` : ''}`;
+        const playTint = playActiveFx
+          ? `:pf${tickIdx & 7}_${isOverload ? 1 : 0}${isDizzy ? 1 : 0}${isTyping ? 1 : 0}${isTurbo ? 1 : 0}`
+          : bondLv >= 2
+            ? `:pb${bondLv}_${!reducedMotion && !dozing ? (tickIdx & 3) : 0}`
+            : '';
+        const tintState = `${a.kind}:${crystalActive ? 1 : 0}:${rulerOn ? 1 : 0}:${isChromaCat ? `p${phaseBucket}_${earSparkPhase}` : '0'}${bLv ? `:r${bLv}_${bDir}_${rim.t}_${rim.d ? 1 : 0}` : ''}${hLv ? `:h${hLv}_${hDir}_${hTone}_${hDark ? 1 : 0}` : ''}${playTint}`;
         const frameIdx = computeLayersFrameIdx(layers);
         rc.ek = ek;
         if (rc.poseKey === effectivePose && rc.frameIdx === frameIdx && rc.flip === flip && rc.tintState === tintState && rc.tyPx === snappedTy && rc.sqW === sqW && rc.sqH === sqH && rc.cw === cw && rc.ch === ch) {
@@ -4229,6 +4919,7 @@
       cat: [...'groom,eatFish,chaseDot,catStretch,yawnStretch'.split(','), ...DAILY_BASE],
       dragon: [...'dragonFlame,polish,eat,stretch,spinHop,wave,yawn'.split(','), ...DAILY_BASE],
       whale: [...'whaleSpout,eatFish,spinHop,wave,yawn'.split(','), ...DAILY_BASE],
+      doubao: [...'wave,spinHop,stretch,yawn'.split(','), ...DAILY_BASE],
     };
     const DAILY_WEIGHTS = { wave: 1.3, yawn: 0.6, yawnStretch: 1.1, dragonFlame: 2.2, whaleSpout: 2.2 };
     const NIGHT_BOOST = new Set(['yawn', 'yawnStretch', 'stretch', 'catStretch']);
@@ -4783,6 +5474,31 @@
           ent.dragging = false; syncMascotDragRootAttr();
           const pNow = nowMs();
           if (pNow - prevMoveT > 35) ent.vx = ent.vy = 0;
+          // 物理微交互：拖放碰碰车碰撞反弹 + 头晕星星 + 吐槽双人气泡
+          if (!mini && isPlayFull()) {
+            const bumped = activeMainActors().find(
+              (o) => o !== ent && !o.dragging && !o.stackedOn && abs(ent.x - o.x) < 54 && abs(ent.y - o.y) < 38
+            );
+            if (bumped) {
+              const sign = ent.x <= bumped.x ? -1 : 1;
+              ent._dizzyUntil = bumped._dizzyUntil = pNow + 1450;
+              triggerChibiAnim(ent, 'jelly');
+              triggerChibiAnim(bumped, 'jelly');
+              showChibiBubble(ent, '哎哟撞到啦！', 'say', 1900);
+              later(520, () => {
+                if (!disposed && actors[bumped.id] === bumped) {
+                  showChibiBubble(bumped, '喂！走路看路呀你！', 'say', 2000);
+                }
+              });
+              startClip(bumped, 'wow', 1200, { sym: 'bang', face: sign < 0 ? 'left' : 'right' });
+              startEntityBallistic(bumped, -sign * 4.4, -3.2, { noSnap: true });
+              startEntityBallistic(ent, sign * 3.8, -2.8, { noSnap: true });
+              addBondXp(ent, 1, true);
+              renderAllFrames(pNow);
+              moved = false;
+              return;
+            }
+          }
           if (persona) {
             triggerChibiAnim(ent, 'jelly');
             showChibiBubble(ent, persona.land, 'say', 1800);
@@ -4795,11 +5511,28 @@
         if (mini) { ent.bumpUntilTick = tickIdx + 6; ent.passHopUntilTick = tickIdx + 4; renderAllFrames(); }
         else if (!petTriggered) {
           if (persona) {
+            const pNow = nowMs();
+            if (isPlayFull()) {
+              ent._comboCnt = pNow - (ent._lastPetAt || 0) < 1400 ? (ent._comboCnt || 0) + 1 : 1;
+              ent._lastPetAt = pNow;
+              if (ent._comboCnt >= 5) {
+                ent._comboCnt = 0;
+                ent._overloadUntil = pNow + 2600;
+                triggerChibiAnim(ent, 'spin');
+                showChibiBubble(ent, persona.overload || '呜哇——好感过载啦！！', 'say', 3000);
+                startClip(ent, 'happy', 2600, { sym: 'heart' });
+                addBondXp(ent, 5, true);
+                renderAllFrames(pNow);
+                return;
+              }
+            }
             const lines = persona.pet;
-            const line = lines[(ent._lineIdx = ((ent._lineIdx || 0) + 1) % lines.length)];
+            const baseLine = lines[(ent._lineIdx = ((ent._lineIdx || 0) + 1) % lines.length)];
+            const comboSuffix = isPlayFull() && ent._comboCnt === 3 ? ' ✨×3' : '';
             triggerChibiAnim(ent, 'jelly');
-            showChibiBubble(ent, line, 'say', 2400);
+            showChibiBubble(ent, baseLine + comboSuffix, 'say', 2400);
             startClip(ent, 'pet', 1400, { sym: 'heart' });
+            addBondXp(ent, 1);
           } else {
             triggerPoke(ent, true);
           }
@@ -4818,6 +5551,10 @@
       const onContextMenu = (evt) => {
         if (!mini && yieldMode !== 'peek') {
           evt.preventDefault(); evt.stopPropagation();
+          if (isPlayFull()) {
+            openChibiMenu(ent);
+            return;
+          }
           const persona = CHIBI_PERSONAS[ent.kind];
           if (persona) {
             const feedLine = persona.feed[floor(random() * persona.feed.length)];
@@ -4838,13 +5575,16 @@
           triggerChibiAnim(ent, 'spin');
           showChibiBubble(ent, dblLine, 'say', 2600);
           startClip(ent, 'happy', 1900, { sym: 'spark' });
+          addBondXp(ent, 2, true);
         }
       };
       const onEnter = () => {
         if (mini || ent.dragging || yieldMode === 'peek') return;
         const persona = CHIBI_PERSONAS[ent.kind];
         if (persona && ent._bubbleMode !== 'say') {
-          showChibiBubble(ent, persona.tag, 'tag', 0);
+          const bond = isPlayFull() ? getKindBond(ent.kind) : null;
+          const label = bond && bond.lv >= 2 ? `${persona.tag} · Lv.${bond.lv}` : persona.tag;
+          showChibiBubble(ent, label, 'tag', 0);
         }
       };
       const onLeave = () => {
@@ -4986,7 +5726,7 @@
       if (disposed) return;
       const now = nowMs();
       if (isHbPaused(now)) { syncHeartbeat(now); if (isVramSleepState()) reclaimStageVram(); return; }
-      tickIdx += 1; updateBalance(); ecoTick(now); renderAllFrames(now); syncHeartbeat(now);
+      tickIdx += 1; updateBalance(); ecoTick(now); stepCursorChase(now); renderAllFrames(now); syncHeartbeat(now);
     };
     function syncHeartbeat(now = nowMs()) {
       let targetMs = TICK;
@@ -5285,6 +6025,9 @@
         const origX = leftPet.x;
         if (!reducedMotion) leftPet.x = clampActorX(16);
         startClip(leftPet, 'worry', 2200, { face: 'left', mirror: true, sym: 'sweat' });
+        if (isPlayFull()) {
+          showChibiBubble(leftPet, '上下文快满啦，右键我可以一键 /compact 哦~', 'say', 3400);
+        }
         recordInteraction('vial-high', leftPet.id, nowMs());
         later(2300, () => {
           if (!disposed && actors[leftPet.id] === leftPet && !leftPet.dragging && !leftPet.stackedOn) {
@@ -5306,19 +6049,67 @@
         if (!reducedMotion) mains.forEach((a) => hop(a, 'happy'));
         recordInteraction('aura-complete', mains.length > 2 ? 'multi' : 'clawd-cat', now);
       },
-      campSwitch() { campHandoff(); },
+      campSwitch() {
+        campHandoff();
+        if (isPlayFull()) {
+          const w = workingActors()[0];
+          const p = w && CHIBI_PERSONAS[w.kind];
+          if (p && p.greet) showChibiBubble(w, p.greet, 'say', 2400);
+        }
+      },
       'model-shift'() { chromaGates.tuned = true; for (const w of workingActors()) gaze(w, 'left', 800, true, 'spark'); },
       'vial-opened'() { chromaGates.tuned = true; activeMainActors().forEach((a) => gaze(a, 'left', 820, false, 'spark')); },
       'code-copied'() {
         chromaGates.forged = true; const now = nowMs();
         for (const w of workingActors()) { w.nodY = PX; w.nodUntil = now + 180; w.sym = 'note'; w.symUntil = now + 850; }
+        if (isPlayFull() && now - lastCodeCopyBubbleAt > 15000) {
+          lastCodeCopyBubbleAt = now;
+          const lead = workingActors()[0] || activeMainActors()[0];
+          if (lead) {
+            triggerChibiAnim(lead, 'jelly');
+            showChibiBubble(lead, '复制好啦，祝你一把跑通 ✦', 'say', 2200);
+          }
+        }
       },
       'files-changed'() { chromaGates.forged = true; for (const w of workingActors()) startClip(w, 'salute', 780, { sym: 'spark' }); },
       complete() { chromaGates.forged = true; celebrateDone(); },
       orchestrator(p) { orchestrator = !!p.on; if (orchestrator) activeMainActors().forEach((a) => gaze(a, 'left', 900, true, 'spark')); },
       streamDone(p) {
-        if (p.error) { activeMainActors().forEach((a) => startClip(a, 'worry', 1500, { sym: 'sweat' })); return; }
+        if (p.error) {
+          activeMainActors().forEach((a) => startClip(a, 'worry', 1500, { sym: 'sweat' }));
+          if (isPlayFull()) {
+            const lead = workingActors()[0] || activeMainActors()[0];
+            if (lead) showChibiBubble(lead, '哎呀好像报错了，别慌我们一起修！', 'say', 2800);
+          }
+          return;
+        }
         chromaGates.forged = true; celebrateDone();
+        if (isPlayFull()) {
+          const mains = activeMainActors();
+          mains.forEach((a) => addBondXp(a, 2, true));
+          const lead = workingActors()[0] || mains[0];
+          if (lead) {
+            // 顺带检测 5h 配额是否偏低（10 分钟冷却防打扰）
+            let lowQuotaPct = null;
+            try {
+              const m = win?.__agPrismMetricsLast;
+              if (m && typeof m.values === 'function') {
+                for (const rec of m.values()) {
+                  const pct = Number(rec?.snap?.quota?.fiveHourRemainingPct ?? rec?.snap?.quota?.remainingPct);
+                  if (isFin(pct) && pct >= 0 && pct <= 15) { lowQuotaPct = round(pct); break; }
+                }
+              }
+            } catch {}
+            const nowWall = Date.now();
+            if (lowQuotaPct !== null && nowWall - lastQuotaAlertAt > 600000) {
+              lastQuotaAlertAt = nowWall;
+              showChibiBubble(lead, `5h 配额仅剩 ${lowQuotaPct}% 啦，注意省着用哦~`, 'say', 3200);
+            } else {
+              const doneMsg = lead.kind === 'doubao' ? '最权威的结果已经出炉，请验收！' : '写完啦，快来看看效果~';
+              showChibiBubble(lead, doneMsg, 'say', 2400);
+            }
+          }
+        }
       },
       ripple(p) {
         const x = Number(p.x);
@@ -5462,6 +6253,11 @@
         const rChg = leftReserveWidth !== prev[12] || rightReserveWidth !== prev[13];
         if (camp !== prev[1]) {
           markActivity(); campHandoff(prev[1]);
+          if (isPlayFull()) {
+            const w = workingActors()[0];
+            const p = w && CHIBI_PERSONAS[w.kind];
+            if (p && p.greet) showChibiBubble(w, p.greet, 'say', 2400);
+          }
           if (nowMs() - lastHandoffAt > 50) resetHomePositions(popoverRightWidth !== prev[0] || rChg);
         } else if (popoverRightWidth !== prev[0] || miniPileEnabled !== prev[7]) {
           resetHomePositions(popoverRightWidth !== prev[0]);
@@ -5552,6 +6348,19 @@
           vialHigh: () => { lastVialWarnAt = 0; NOTIFY['vial-high']({}); },
           auraComplete: () => NOTIFY['aura-complete']({}),
           effortHigh: () => NOTIFY['effort-tier']({ tier: 'xhigh' }),
+          banter: () => { markActivity(); triggerChibiBanter(true); },
+          openMenu: () => { markActivity(); const a = activeMainActors()[0]; if (a) openChibiMenu(a); },
+          closeMenu: () => closeChibiMenu(),
+          overload: () => {
+            markActivity();
+            const a = activeMainActors()[0];
+            if (!a) return;
+            const p = CHIBI_PERSONAS[a.kind];
+            a._overloadUntil = nowMs() + 2600;
+            triggerChibiAnim(a, 'spin');
+            if (p) showChibiBubble(a, p.overload || '呜哇——好感过载啦！！', 'say', 3000);
+            startClip(a, 'happy', 2600, { sym: 'heart' });
+          },
         };
         if (hasOwn(DEMO, kind)) DEMO[kind]();
         else if (typeof kind === 'string' && /^(?:slash:|\/)/.test(kind)) { markActivity(); runSlashTheater(kind.replace(/^(?:slash:|\/)/, '')); }
