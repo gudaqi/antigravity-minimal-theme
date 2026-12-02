@@ -214,9 +214,9 @@
     off: O.freeze({ c: 0, k: 0, d: 0, w: 0, minis: false }),
     crab: O.freeze({ c: 1, k: 1, d: 0, w: 0, minis: false }),
     dual: O.freeze({ c: 1, k: 1, d: 0, w: 0, minis: false }),
-    minis: O.freeze({ c: 1, k: 1, d: 0, w: 0, minis: true }),
+    minis: O.freeze({ c: 1, k: 1, d: 0, w: 0, minis: false }),
     quad: O.freeze({ c: 1, k: 1, d: 1, w: 1, minis: false }),
-    'quad-minis': O.freeze({ c: 1, k: 1, d: 1, w: 1, minis: true }),
+    'quad-minis': O.freeze({ c: 1, k: 1, d: 1, w: 1, minis: false }),
   });
 
   const parseMascotSpec = (raw) => {
@@ -226,7 +226,7 @@
     if (!raw.startsWith('r:') || raw.length <= 2) return null;
     const m = /^r:(?:([ckdw][0-4](?:,[ckdw][0-4])*)?(\+m)?)$/.exec(raw);
     if (!m) return null;
-    const out = { c: 0, k: 0, d: 0, w: 0, minis: Boolean(m[2]) };
+    const out = { c: 0, k: 0, d: 0, w: 0, minis: false };
     const seen = new Set();
     let rawTotal = 0;
     let total = 0;
@@ -254,14 +254,13 @@
       counts[sp] = n;
       rem -= n;
     }
-    const minis = Boolean(src.minis);
     const total = counts.c + counts.k + counts.d + counts.w;
-    if (total === 0 && !minis) return 'off';
-    if (counts.c === 1 && counts.k === 1 && counts.d === 0 && counts.w === 0) return minis ? 'minis' : 'crab';
-    if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1) return minis ? 'quad-minis' : 'quad';
+    if (total === 0) return 'off';
+    if (counts.c === 1 && counts.k === 1 && counts.d === 0 && counts.w === 0) return 'crab';
+    if (counts.c === 1 && counts.k === 1 && counts.d === 1 && counts.w === 1) return 'quad';
     const parts = [];
     for (const sp of MASCOT_SPECIES) if (counts[sp] > 0) parts.push(sp + counts[sp]);
-    return 'r:' + parts.join(',') + (minis ? '+m' : '');
+    return 'r:' + parts.join(',');
   };
 
   // 16x10 像素精灵兜底引擎
@@ -429,13 +428,115 @@
     if (n) h.replaceChildren ? h.replaceChildren(n) : (h.removeChild && (() => { let c; while ((c = h.firstChild || h.children?.[0])) h.removeChild(c); })(), h.appendChild?.(n));
   };
 
-  // 3D 视差选角子面板（按需渲染，关闭即回收显存）
+  const STAGE_CHIBI_IMG_CACHE = Object.create(null);
+
+  /**
+   * 获取指定 Q 版动漫角色的透明底高清立绘 Data URI（优先读设置通道注入的 __agChibiSprites，回退读桌宠模块）。
+   *
+   * @param {string} kind - 角色槽位标识（clawd / cat / dragon / whale）
+   * @returns {string} WebP Data URI 字符串，不存在时返回空字符串
+   */
+  const getStageChibiUri = (kind) => {
+    const winRef = getWin();
+    const map =
+      G.__agChibiSprites ||
+      winRef?.__agChibiSprites ||
+      G.__agPrismMascotArt?.CHIBI_SPRITE_URIS ||
+      winRef?.__agPrismMascotArt?.CHIBI_SPRITE_URIS ||
+      null;
+    return (map && typeof map[kind] === 'string' && map[kind]) || '';
+  };
+
+  /**
+   * 懒加载并缓存选角舞台所需的高清 Q 版动漫立绘 Image 对象，解码完成后触发重绘回调。
+   *
+   * @param {string} kind - 角色槽位标识（clawd / cat / dragon / whale）
+   * @param {Function} [onReady] - 图片异步解码完成后的重绘回调
+   * @returns {HTMLImageElement|null} 已解码的立绘对象，尚未就绪时返回 null
+   */
+  const getStageChibiSprite = (kind, onReady) => {
+    const winRef = getWin();
+    const rigImg = (G.__agPrismMascotArt?.getChibiSpriteImage || winRef?.__agPrismMascotArt?.getChibiSpriteImage)?.(kind);
+    if (rigImg && rigImg.naturalWidth > 0) return rigImg;
+    const uri = getStageChibiUri(kind);
+    if (!uri || typeof Image === 'undefined') return null;
+    let entry = STAGE_CHIBI_IMG_CACHE[kind];
+    if (!entry) {
+      const img = new Image();
+      entry = { img, ready: false, cbs: [] };
+      img.onload = () => {
+        entry.ready = Boolean(img.naturalWidth > 0 && img.naturalHeight > 0);
+        const list = entry.cbs.splice(0);
+        for (const fn of list) { try { fn(); } catch {} }
+      };
+      img.src = uri;
+      STAGE_CHIBI_IMG_CACHE[kind] = entry;
+    }
+    if (!entry.ready && entry.img.complete && entry.img.naturalWidth > 0) {
+      entry.ready = true;
+    }
+    if (!entry.ready && typeof onReady === 'function' && entry.cbs.length < 4) {
+      entry.cbs.push(onReady);
+    }
+    return entry.ready ? entry.img : null;
+  };
+
+  /**
+   * 在高清舞台 Canvas 上绘制平滑抗锯齿的四芒星矢量特效粒子。
+   *
+   * @param {CanvasRenderingContext2D} ctx - 2D 绘图上下文
+   * @param {number} x - 中心 X 坐标
+   * @param {number} y - 中心 Y 坐标
+   * @param {number} r - 外半径
+   * @param {string} fillStyle - 填充色
+   */
+  const drawStageSparkStar = (ctx, x, y, r, fillStyle) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    const ir = r * 0.34;
+    for (let k = 0; k < 8; k++) {
+      const ang = (k * Math.PI) / 4;
+      const rad = k % 2 === 0 ? r : ir;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (k === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  /**
+   * 在高清舞台 Canvas 上绘制平滑抗锯齿的圆润爱心矢量粒子。
+   *
+   * @param {CanvasRenderingContext2D} ctx - 2D 绘图上下文
+   * @param {number} x - 中心 X 坐标
+   * @param {number} y - 中心 Y 坐标
+   * @param {number} s - 尺寸系数
+   * @param {string} fillStyle - 填充色
+   */
+  const drawStageHeart = (ctx, x, y, s, fillStyle) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.42);
+    ctx.bezierCurveTo(-s * 0.95, -s * 0.18, -s * 0.62, -s * 0.92, 0, -s * 0.32);
+    ctx.bezierCurveTo(s * 0.62, -s * 0.92, s * 0.95, -s * 0.18, 0, s * 0.42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  // 现代高清 60fps Q 版动漫选角舞台（4 主宠均分，零迷你蟹，关闭即回收显存）
   const STAGE_SLOTS = O.freeze([
-    { key: 'c', toggleId: 'c', kind: 'clawd', cx: 72, i18nKey: 'mascotSpeciesCrab', fb: 'Claude Crab', hex: '#d97757', rayA: '249,115,22', rayB: '251,146,60', cheerPose: 'happy', cheerSym: 'spark' },
-    { key: 'k', toggleId: 'k', kind: 'cat', cx: 196, i18nKey: 'mascotSpeciesCat', fb: 'Gemini Cat', hex: '#947fd6', rayA: '139,92,246', rayB: '56,189,248', cheerPose: 'happy', cheerSym: 'heart' },
-    { key: 'd', toggleId: 'd', kind: 'dragon', cx: 320, i18nKey: 'mascotSpeciesDragon', fb: 'GPT Dragon', hex: '#d7dfef', rayA: '226,232,240', rayB: '45,212,191', cheerPose: 'dragonFlame', cheerSym: 'spark' },
-    { key: 'w', toggleId: 'w', kind: 'whale', cx: 444, i18nKey: 'mascotSpeciesWhale', fb: 'DeepSeek Whale', hex: '#4e6fff', rayA: '59,130,246', rayB: '56,189,248', cheerPose: 'whaleSpout', cheerSym: 'spark' },
-    { key: 'm', toggleId: 'minis', kind: 'minis', cx: 566, i18nKey: 'mascotStageMinisSlot', fb: 'Mini Crab Corner', hex: '#fb923c', rayA: '251,146,60', rayB: '245,158,11', cheerPose: 'trick', cheerSym: 'spark' },
+    { key: 'c', toggleId: 'c', kind: 'clawd', cx: 98, i18nKey: 'mascotSpeciesCrab', fb: 'Claude 小克', hex: '#EA580C', rayA: '249,115,22', rayB: '251,146,60', cheerPose: 'happy', cheerSym: 'spark', greet: '小克报道！' },
+    { key: 'k', toggleId: 'k', kind: 'cat', cx: 246, i18nKey: 'mascotSpeciesCat', fb: 'Gemini 哈基米', hex: '#8B5CF6', rayA: '139,92,246', rayB: '167,139,250', cheerPose: 'happy', cheerSym: 'heart', greet: '哈基米登场~' },
+    { key: 'd', toggleId: 'd', kind: 'dragon', cx: 394, i18nKey: 'mascotSpeciesDragon', fb: 'Codex 白龙娘', hex: '#0EA5E9', rayA: '14,165,233', rayB: '56,189,248', cheerPose: 'dragonFlame', cheerSym: 'spark', greet: '白龙娘在此✨' },
+    { key: 'w', toggleId: 'w', kind: 'whale', cx: 542, i18nKey: 'mascotSpeciesWhale', fb: 'DeepSeek 大肥鱼', hex: '#2563EB', rayA: '37,99,235', rayB: '56,189,248', cheerPose: 'whaleSpout', cheerSym: 'spark', greet: '大肥鱼游来啦~' },
   ]);
 
   const createMascotCastingStage = ({
@@ -454,7 +555,7 @@
   }) => {
     const STAGE_W = 640;
     const STAGE_H = 360;
-    const FRAME_GAP_MS = 33; // WebGL2 丝滑 30fps / 2.5D 轻量降级
+    const FRAME_GAP_MS = 16; // 现代高清 60fps 丝滑选角舞台
     const win = doc.defaultView || getWin();
     const sa = (e, k, v = '') => e.setAttribute(k, String(v));
     const ra = (e, k) => e.removeAttribute(k);
@@ -466,7 +567,7 @@
       return el;
     };
     const nowMs = () => (typeof performance !== 'undefined' && isFn(performance.now) ? performance.now() : Date.now());
-    const reqAF = (fn) => (win && isFn(win.requestAnimationFrame) ? win.requestAnimationFrame(fn) : typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(() => fn(nowMs()), 33));
+    const reqAF = (fn) => (win && isFn(win.requestAnimationFrame) ? win.requestAnimationFrame(fn) : typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(() => fn(nowMs()), 16));
     const canAF = (id) => {
       if (!id) return;
       if (win && isFn(win.cancelAnimationFrame)) win.cancelAnimationFrame(id);
@@ -483,12 +584,12 @@
       O.assign(view.style, {
         display: 'none',
         flexDirection: 'column',
-        gap: '10px',
+        gap: '12px',
         padding: '4px 0 6px',
       });
     }
 
-    // 1. 顶栏
+    // 1. 顶栏（精简清爽：返回按钮 + 标题 + 主宠计数胶囊，移除迷你蟹胶囊）
     const hdr = mk('div');
     sa(hdr, 'data-ag-stage-header', '1');
     if (hdr.style) O.assign(hdr.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' });
@@ -521,34 +622,23 @@
     sa(countPill, 'data-ag-mascot-count', '1');
     if (countPill.style) {
       O.assign(countPill.style, {
-        padding: '2px 8px',
+        padding: '3px 10px',
         borderRadius: '999px',
         fontSize: '11.5px',
         fontWeight: '600',
         fontVariantNumeric: 'tabular-nums',
         border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.26))',
-        background: 'var(--ag-cs-surface-2, rgba(148,163,184,0.1))',
+        background: 'var(--ag-cs-surface-2, rgba(148,163,184,0.08))',
       });
     }
-    const minisPill = mk('span', '');
-    sa(minisPill, 'data-ag-stage-minis-pill', '1');
-    if (minisPill.style) {
-      O.assign(minisPill.style, {
-        padding: '2px 8px',
-        borderRadius: '999px',
-        fontSize: '11px',
-        fontWeight: '600',
-        border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.24))',
-      });
-    }
-    ap(hdrRight, countPill, minisPill);
+    ap(hdrRight, countPill);
     ap(hdr, hdrLeft, hdrRight);
 
     const hintEl = mk('div', '');
     sa(hintEl, 'data-ag-stage-hint', '1');
-    if (hintEl.style) O.assign(hintEl.style, { fontSize: '11.5px', opacity: '0.72', lineHeight: '1.4' });
+    if (hintEl.style) O.assign(hintEl.style, { fontSize: '11.5px', opacity: '0.72', lineHeight: '1.45' });
 
-    // 2. 16:9 电影画幅 HD-2D 微缩酒馆舞台容器
+    // 2. 16:9 现代高清动漫展示舞台容器
     const stageFrame = mk('div');
     sa(stageFrame, 'data-ag-stage-frame', '1');
     if (stageFrame.style) {
@@ -556,10 +646,10 @@
         position: 'relative',
         width: '100%',
         aspectRatio: '16 / 9',
-        borderRadius: '12px',
+        borderRadius: '14px',
         overflow: 'hidden',
-        border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.32))',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 28px rgba(0,0,0,0.32)',
+        border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.28))',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25), 0 10px 26px rgba(15,23,42,0.10)',
         lineHeight: '0',
       });
     }
@@ -576,7 +666,7 @@
           height: '100%',
           aspectRatio: '16 / 9',
           display: 'block',
-          imageRendering: 'pixelated',
+          imageRendering: 'auto',
           cursor: 'pointer',
         });
       }
@@ -586,18 +676,18 @@
     let canvas = createStageCanvas();
     ap(stageFrame, canvas);
 
-    // 3. 5 站位名牌开关
+    // 3. 四位 Q 版萌娘名牌开关卡片（4 列均分与舞台 4 人一一对齐）
     const dockGrid = mk('div');
     sa(dockGrid, 'data-ag-stage-dock', '1');
     if (dockGrid.style) {
       O.assign(dockGrid.style, {
         display: 'grid',
-        gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-        gap: '6px',
+        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+        gap: '8px',
       });
     }
 
-    // 4. 快捷预设胶囊
+    // 4. 快捷预设胶囊（双宠经典 / 四宠同台 / 全员休息）
     const presetRow = mk('div');
     sa(presetRow, 'data-ag-stage-presets', '1');
     if (presetRow.style) {
@@ -606,7 +696,7 @@
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '6px',
+        gap: '8px',
         paddingTop: '2px',
       });
     }
@@ -624,24 +714,27 @@
     let hoveredSlot = -1;
     let lastArtSource = '';
     let webglStage = null;
-    let webglBlocked = false;
     let renderBackend = 'canvas2d';
     let ptrNormX = 0;
     let ptrNormY = 0;
+    let smoothParX = 0;
+    let smoothParY = 0;
     let ptrInside = false;
 
     const slotStates = STAGE_SLOTS.map((s, i) => ({
       key: s.key,
       light: 0,
+      hoverAnim: 0,
       cheerUntil: 0,
       cheerStart: 0,
       farewellUntil: 0,
       rippleStart: 0,
-      motes: Array.from({ length: 7 }, (_, j) => ({
-        x: (j * 17 + i * 11) % 72 - 36,
-        y: (j * 23 + i * 19) % 210,
-        spd: 0.24 + ((j + i) % 4) * 0.11,
-        ph: j * 1.1 + i * 0.7,
+      motes: Array.from({ length: 8 }, (_, j) => ({
+        x: ((j * 23 + i * 17) % 92) - 46,
+        y: (j * 29 + i * 21) % 210,
+        r: 1.4 + (j % 3) * 0.9,
+        spd: 0.22 + ((j + i) % 4) * 0.09,
+        ph: j * 1.15 + i * 0.75,
       })),
       burst: [],
     }));
@@ -649,19 +742,21 @@
     const presetBtns = [];
 
     const readRoster = () => parseMascotSpec(getCurMascot()) || { c: 1, k: 1, d: 0, w: 0, minis: false };
-    const slotCountOf = (r, key) => (key === 'm' ? (r.minis ? 1 : 0) : r[key] > 0 ? 1 : 0);
+    const slotCountOf = (r, key) => (r[key] > 0 ? 1 : 0);
 
     const triggerSlotAnim = (idx, kind, now = nowMs()) => {
       const st = slotStates[idx];
       if (!st) return;
       if (kind === 'cheer') {
         st.cheerStart = now;
-        st.cheerUntil = now + 1150;
+        st.cheerUntil = now + 1400;
         st.farewellUntil = 0;
         st.rippleStart = now;
-        st.burst = Array.from({ length: 9 }, (_, j) => ({
-          dx: (j - 4) * 5.8 + ((j % 2) ? 2 : -2),
-          vy: 0.85 + (j % 3) * 0.35,
+        st.burst = Array.from({ length: 10 }, (_, j) => ({
+          dx: (j - 4.5) * 9 + ((j % 2) ? 3 : -3),
+          vy: 0.85 + (j % 3) * 0.34,
+          size: 3.4 + (j % 3) * 1.2,
+          isHeart: j % 2 === 0,
           t: 0,
         }));
       } else if (kind === 'farewell') {
@@ -673,7 +768,8 @@
     const applyRosterChange = (nextRoster, ev) => {
       if (ev && typeof ev === 'object' && handledGroupClicks) handledGroupClicks.add(ev);
       const prevR = readRoster();
-      const encoded = encodeMascotSpec(nextRoster);
+      const sanitized = { ...(nextRoster || {}), minis: false };
+      const encoded = encodeMascotSpec(sanitized);
       const cleanNext = parseMascotSpec(encoded) || { c: 0, k: 0, d: 0, w: 0, minis: false };
       const now = nowMs();
       STAGE_SLOTS.forEach((sl, idx) => {
@@ -692,44 +788,41 @@
       const sl = STAGE_SLOTS[idx];
       if (!sl) return;
       const cur = readRoster();
-      const next = { ...cur };
-      if (sl.key === 'm') {
-        next.minis = !next.minis;
-      } else {
-        next[sl.key] = next[sl.key] > 0 ? 0 : 1;
-      }
+      const next = { ...cur, minis: false };
+      next[sl.key] = next[sl.key] > 0 ? 0 : 1;
       applyRosterChange(next, ev);
     };
 
-    // 5 站位开关按钮
+    // 4 位 Q 版角色头像名牌卡片
     STAGE_SLOTS.forEach((sl, idx) => {
       const btn = mk('button', BTN);
       btn.type = 'button';
       sa(btn, 'data-ag-stage-slot', sl.key);
       sa(btn, 'data-ag-mascot-toggle', sl.toggleId);
-      if (sl.key === 'm') sa(btn, 'data-ag-mascot-minis', '1');
       if (btn.style) {
         O.assign(btn.style, {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '5px',
-          padding: '7px 6px',
-          borderRadius: '10px',
+          gap: '6px',
+          padding: '9px 8px 8px',
+          borderRadius: '12px',
           border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.22))',
-          background: 'var(--ag-cs-surface-2, rgba(148,163,184,0.06))',
+          background: 'var(--ag-cs-surface-2, rgba(148,163,184,0.05))',
           cursor: 'pointer',
-          transition: 'border-color 140ms ease, background 140ms ease, box-shadow 140ms ease',
+          transition: 'border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease',
           minWidth: '0',
         });
       }
       btn.addEventListener('pointerenter', () => {
         hoveredSlot = idx;
+        if (btn.style) btn.style.transform = 'translateY(-1px)';
         if (isOpen && isReducedMotion()) drawStageFrame(nowMs(), true);
       });
       btn.addEventListener('pointerleave', () => {
         if (hoveredSlot === idx) hoveredSlot = -1;
+        if (btn.style) btn.style.transform = '';
         if (isOpen && isReducedMotion()) drawStageFrame(nowMs(), true);
       });
       btn.addEventListener('click', (ev) => {
@@ -737,24 +830,53 @@
         toggleStageSlot(idx, ev);
       });
 
-      const topRow = mk('div');
-      if (topRow.style) O.assign(topRow.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', width: '100%', minWidth: '0' });
-      const dot = mk('span');
-      sa(dot, 'aria-hidden', 'true');
-      if (dot.style) {
-        O.assign(dot.style, {
-          width: '7px',
-          height: '7px',
-          borderRadius: '2px',
-          background: sl.hex,
+      const avatarWrap = mk('div');
+      sa(avatarWrap, 'aria-hidden', 'true');
+      if (avatarWrap.style) {
+        O.assign(avatarWrap.style, {
+          width: '34px',
+          height: '34px',
+          borderRadius: '999px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+          border: `1.5px solid rgba(${sl.rayA}, 0.42)`,
+          background: `radial-gradient(circle at 50% 35%, rgba(${sl.rayB}, 0.22), rgba(${sl.rayA}, 0.06))`,
           flexShrink: '0',
-          boxShadow: sl.key === 'd' ? 'inset 0 0 0 1px rgba(30,25,54,0.32)' : 'none',
+          transition: 'border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease',
         });
       }
+      const avatarImg = mk('img');
+      avatarImg.alt = sl.fb;
+      const uri = getStageChibiUri(sl.kind);
+      if (uri) avatarImg.src = uri;
+      if (avatarImg.style) {
+        O.assign(avatarImg.style, {
+          width: '32px',
+          height: '32px',
+          objectFit: 'contain',
+          objectPosition: 'center top',
+          transform: 'translateY(2px) scale(1.12)',
+          pointerEvents: 'none',
+          display: uri ? 'block' : 'none',
+        });
+      }
+      const dot = mk('span');
+      if (dot.style) {
+        O.assign(dot.style, {
+          width: '10px',
+          height: '10px',
+          borderRadius: '999px',
+          background: sl.hex,
+          display: uri ? 'none' : 'block',
+        });
+      }
+      ap(avatarWrap, avatarImg, dot);
+
       const nameEl = mk('span', '');
       sa(nameEl, 'data-ag-mascot-label', sl.key);
-      if (nameEl.style) O.assign(nameEl.style, { fontSize: '11px', fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
-      ap(topRow, dot, nameEl);
+      if (nameEl.style) O.assign(nameEl.style, { fontSize: '11.5px', fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' });
 
       const statePill = mk('span', '');
       sa(statePill, 'data-ag-stage-state', sl.key);
@@ -763,26 +885,26 @@
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '1px 8px',
+          padding: '1px 9px',
           borderRadius: '999px',
           fontSize: '10px',
           fontWeight: '600',
-          lineHeight: '1.45',
-          border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.24))',
+          lineHeight: '1.5',
+          border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.22))',
           whiteSpace: 'nowrap',
         });
       }
 
-      ap(btn, topRow, statePill);
-      dockRefs[sl.key] = { btn, dot, nameEl, statePill };
+      ap(btn, avatarWrap, nameEl, statePill);
+      dockRefs[sl.key] = { btn, avatarWrap, avatarImg, dot, nameEl, statePill };
       ap(dockGrid, btn);
     });
 
-    // 底部 4 枚快捷预设胶囊
-    const STAGE_PRESETS = [['crab', 'mascotStagePresetDual', 'Classic Dual'], ['quad', 'mascotStagePresetQuad', 'All Four'], ['quad-minis', 'optMascotQuadMinis', 'Quad + Crabs'], ['off', 'mascotStagePresetOff', 'All Resting']];
+    // 底部 3 枚快捷预设胶囊（去掉“四宠+三蟹”）
+    const STAGE_PRESETS = [['crab', 'mascotStagePresetDual', 'Classic Dual'], ['quad', 'mascotStagePresetQuad', 'All Four'], ['off', 'mascotStagePresetOff', 'All Resting']];
     for (const [val, i18nKey, fb] of STAGE_PRESETS) {
       const pb = mk('button', BTN); pb.type = 'button'; sa(pb, 'data-ag-stage-preset', val);
-      if (pb.style) O.assign(pb.style, { padding: '4px 10px', fontSize: '11px', fontWeight: '600', borderRadius: '999px', border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.28))', cursor: 'pointer', flex: '1 1 auto', textAlign: 'center' });
+      if (pb.style) O.assign(pb.style, { padding: '5px 12px', fontSize: '11.5px', fontWeight: '600', borderRadius: '999px', border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.28))', cursor: 'pointer', flex: '1 1 auto', textAlign: 'center', transition: 'border-color 140ms ease, background 140ms ease' });
       pb.addEventListener('click', (ev) => { ev?.stopPropagation?.(); applyRosterChange(parseMascotSpec(val) || { c: 0, k: 0, d: 0, w: 0, minis: false }, ev); });
       presetBtns.push({ btn: pb, val, i18nKey, fb }); ap(presetRow, pb);
     }
@@ -793,21 +915,21 @@
       sa(view, 'data-mascot-val', encoded);
       backBtn.textContent = `← ${u.mascotStageBackBtn || 'Back to Settings'}`;
       titleEl.textContent = u.mascotStageTitle || 'Mascot Casting Stage';
-      hintEl.textContent = u.mascotStageHint || 'Click mascots in the tavern or badges below to toggle spotlights; move pointer for 3D parallax';
+      hintEl.textContent = u.mascotStageHint || 'Click mascots on stage or cards below to toggle on/off; move pointer for smooth parallax';
       countPill.textContent = String(u.mascotRosterCount || 'Main {n}/4').replace('{n}', String(total));
       sa(countPill, 'data-total', total);
-      if (countPill.style) countPill.style.borderColor = total >= 4 ? 'var(--ag-cs-accent, #60a5fa)' : 'var(--ag-cs-border, rgba(148,163,184,0.26))';
-      minisPill.textContent = `${u.mascotRosterMinis || '+3 Mini Crabs'}: ${r.minis ? (u.mascotStageActiveOn || 'On Stage') : (u.mascotStageActiveOff || 'Resting')}`;
-      sa(minisPill, 'data-active', r.minis ? '1' : '0');
-      if (minisPill.style) {
-        minisPill.style.borderColor = r.minis ? 'rgba(251,146,60,0.65)' : 'var(--ag-cs-border, rgba(148,163,184,0.24))';
-        minisPill.style.background = r.minis ? 'rgba(251,146,60,0.16)' : 'transparent';
-      }
+      if (countPill.style) countPill.style.borderColor = total >= 4 ? 'var(--ag-cs-accent, #0ea5e9)' : 'var(--ag-cs-border, rgba(148,163,184,0.26))';
 
       for (const sl of STAGE_SLOTS) {
         const ref = dockRefs[sl.key];
         if (!ref) continue;
         const on = slotCountOf(r, sl.key) > 0;
+        const liveUri = getStageChibiUri(sl.kind);
+        if (liveUri && ref.avatarImg && ref.avatarImg.src !== liveUri) {
+          ref.avatarImg.src = liveUri;
+          if (ref.avatarImg.style) ref.avatarImg.style.display = 'block';
+          if (ref.dot?.style) ref.dot.style.display = 'none';
+        }
         ref.nameEl.textContent = u[sl.i18nKey] || sl.fb;
         ref.statePill.textContent = on ? (u.mascotStageActiveOn || 'On Stage') : (u.mascotStageActiveOff || 'Resting');
         sa(ref.btn, 'aria-pressed', on);
@@ -815,13 +937,18 @@
         if (on) sa(ref.btn, 'data-pressed');
         else ra(ref.btn, 'data-pressed');
         if (ref.btn.style) {
-          ref.btn.style.borderColor = on ? `rgba(${sl.rayA}, 0.68)` : 'var(--ag-cs-border, rgba(148,163,184,0.2))';
-          ref.btn.style.background = on ? `rgba(${sl.rayA}, 0.14)` : 'var(--ag-cs-surface-2, rgba(148,163,184,0.04))';
-          ref.btn.style.boxShadow = on ? `inset 0 1px 0 rgba(${sl.rayB}, 0.28), 0 0 12px rgba(${sl.rayA}, 0.14)` : 'none';
+          ref.btn.style.borderColor = on ? `rgba(${sl.rayA}, 0.65)` : 'var(--ag-cs-border, rgba(148,163,184,0.20))';
+          ref.btn.style.background = on ? `rgba(${sl.rayA}, 0.10)` : 'var(--ag-cs-surface-2, rgba(148,163,184,0.03))';
+          ref.btn.style.boxShadow = on ? `inset 0 1px 0 rgba(${sl.rayB}, 0.28), 0 4px 14px rgba(${sl.rayA}, 0.12)` : 'none';
+        }
+        if (ref.avatarWrap?.style) {
+          ref.avatarWrap.style.opacity = on ? '1' : '0.58';
+          ref.avatarWrap.style.borderColor = on ? `rgba(${sl.rayA}, 0.72)` : 'var(--ag-cs-border, rgba(148,163,184,0.28))';
+          ref.avatarWrap.style.boxShadow = on ? `0 0 10px rgba(${sl.rayB}, 0.30)` : 'none';
         }
         if (ref.statePill.style) {
-          ref.statePill.style.borderColor = on ? `rgba(${sl.rayB}, 0.65)` : 'var(--ag-cs-border, rgba(148,163,184,0.2))';
-          ref.statePill.style.background = on ? `rgba(${sl.rayA}, 0.24)` : 'transparent';
+          ref.statePill.style.borderColor = on ? `rgba(${sl.rayB}, 0.62)` : 'var(--ag-cs-border, rgba(148,163,184,0.20))';
+          ref.statePill.style.background = on ? `rgba(${sl.rayA}, 0.18)` : 'transparent';
           ref.statePill.style.opacity = on ? '1' : '0.68';
         }
       }
@@ -833,8 +960,8 @@
         if (act) sa(p.btn, 'data-pressed');
         else ra(p.btn, 'data-pressed');
         if (p.btn.style) {
-          p.btn.style.borderColor = act ? 'var(--ag-cs-accent, #60a5fa)' : 'var(--ag-cs-border, rgba(148,163,184,0.26))';
-          p.btn.style.background = act ? 'color-mix(in srgb, var(--ag-cs-accent, #60a5fa) 18%, transparent)' : 'transparent';
+          p.btn.style.borderColor = act ? 'var(--ag-cs-accent, #0ea5e9)' : 'var(--ag-cs-border, rgba(148,163,184,0.26))';
+          p.btn.style.background = act ? 'color-mix(in srgb, var(--ag-cs-accent, #0ea5e9) 14%, transparent)' : 'transparent';
         }
       }
     };
@@ -859,19 +986,17 @@
     const hitSlotFromEvent = (ev, prePt = null) => {
       const pt = prePt || pointerToNdc(ev);
       if (!pt) return -1;
-      if (webglStage && isFn(webglStage.pickSlot)) { const hit3d = webglStage.pickSlot(pt.nx, pt.ny); if (hit3d >= 0) return hit3d; }
-      return pt.v < 0.08 ? -1 : Math.max(0, Math.min(4, Math.floor(pt.u * 5)));
+      return pt.v < 0.08 ? -1 : Math.max(0, Math.min(STAGE_SLOTS.length - 1, Math.floor(pt.u * STAGE_SLOTS.length)));
     };
     const onCanvasPointerMove = (ev) => {
       if (!isOpen) return;
       const pt = pointerToNdc(ev);
-      if (pt) { ptrNormX = pt.nx; ptrNormY = pt.ny; ptrInside = true; webglStage?.setPointer?.(pt.nx, pt.ny, true); }
+      if (pt) { ptrNormX = pt.nx; ptrNormY = pt.ny; ptrInside = true; }
       const hit = pt ? hitSlotFromEvent(ev, pt) : -1;
       if (hit !== hoveredSlot) { hoveredSlot = hit; if (isReducedMotion()) drawStageFrame(nowMs(), true); }
     };
     const onCanvasPointerLeave = () => {
       hoveredSlot = -1; ptrInside = false; ptrNormX = ptrNormY = 0;
-      webglStage?.setPointer?.(0, 0, false);
       if (isOpen && isReducedMotion()) drawStageFrame(nowMs(), true);
     };
     const onCanvasClick = (ev) => {
@@ -893,58 +1018,9 @@
     };
     bindCanvasEvents(canvas);
 
-    const swapToFreshCanvas = () => {
-      clrRect();
-      unbindCanvasEvents(canvas);
-      const nextCv = createStageCanvas();
-      if (canvas.parentNode) {
-        if (isFn(canvas.parentNode.insertBefore)) canvas.parentNode.insertBefore(nextCv, canvas);
-        else ap(stageFrame, nextCv);
-        canvas.remove?.();
-      } else {
-        ap(stageFrame, nextCv);
-      }
-      canvas = nextCv;
-      api.canvas = nextCv;
-      bindCanvasEvents(canvas);
-    };
-
-    const handleWebglFallback = () => {
-      webglBlocked = true;
-      if (webglStage) {
-        try { webglStage.dispose(); } catch {}
-        webglStage = null;
-      }
-      renderBackend = 'canvas2d';
-      swapToFreshCanvas();
-      if (isOpen && !doc.hidden) drawStageFrame(nowMs(), true);
-    };
-
-    const ensureWebglStage = () => {
-      if (webglStage || webglBlocked || disposed) return webglStage;
-      const glEngine = G.__agOctopathStageWebGL || win?.__agOctopathStageWebGL;
-      if (!glEngine || !isFn(glEngine.createStage)) return null;
-      try {
-        const inst = glEngine.createStage({
-          canvas,
-          doc,
-          onContextLost: handleWebglFallback,
-          onAtlasReady: () => { if (isOpen && !doc.hidden) drawStageFrame(nowMs(), true); },
-        });
-        if (inst) {
-          webglStage = inst;
-          renderBackend = 'webgl2';
-          webglStage.setPointer(ptrNormX, ptrNormY, ptrInside);
-          return webglStage;
-        }
-      } catch {}
-      renderBackend = 'canvas2d';
-      return null;
-    };
-
-    // HD-2D 像素剧场渲染管线
+    // 现代 Retina 2x 抗锯齿高清舞台渲染管线
     const ensureCanvasBacking = () => {
-      const dpr = Math.min((win?.devicePixelRatio) || 1, 1.5);
+      const dpr = Math.min((win?.devicePixelRatio) || 1, 2);
       const tw = Math.round(STAGE_W * dpr);
       const th = Math.round(STAGE_H * dpr);
       if (canvas.width !== tw || canvas.height !== th) {
@@ -960,7 +1036,7 @@
         return;
       }
       if (!force && now - lastDrawAt < FRAME_GAP_MS) return;
-      const dt = lastStepAt ? Math.min(80, Math.max(8, now - lastStepAt)) : 33;
+      const dt = lastStepAt ? Math.min(80, Math.max(8, now - lastStepAt)) : 16;
       lastStepAt = now;
       lastDrawAt = now;
       frameCount += 1;
@@ -970,9 +1046,26 @@
       const reduced = isReducedMotion();
       const r = readRoster();
       const art = resolveMascotArt();
-      lastArtSource = art?.source || 'unknown';
+      lastArtSource = getStageChibiUri('whale') ? 'chibi-retina-2d' : (art?.source || 'ch9-fallback');
+      renderBackend = 'canvas2d';
 
-      // 1. 统一推进 5 槽位聚光灯插值、欢呼/告别/涟漪与姿态状态
+      const accent = doc?.documentElement?.getAttribute?.('data-ag-cs-accent') || 'cobalt';
+      const studioTint =
+        accent === 'mono'
+          ? { l0: '#FAFAFB', l1: '#F2F3F5', l2: '#E7E9EE', d0: '#0C0D10', d1: '#141519', d2: '#1B1C22', glow: '161,161,170' }
+          : accent === 'iris'
+            ? { l0: '#FAF8FF', l1: '#F1ECFF', l2: '#E6DEFE', d0: '#0D0A1A', d1: '#151029', d2: '#1C1636', glow: '139,92,246' }
+            : accent === 'amber'
+              ? { l0: '#FFFDF8', l1: '#FDF5E6', l2: '#F7E9CE', d0: '#140F0A', d1: '#1D150D', d2: '#261B11', glow: '245,158,11' }
+              : { l0: '#F8FCFF', l1: '#EDF7FE', l2: '#E1F1FC', d0: '#09101C', d1: '#0F1A2C', d2: '#14233A', glow: '56,189,248' };
+
+      // 1. 平滑推进视差与 4 位角色聚光灯/悬停/欢呼状态
+      const parLerp = reduced ? 1 : Math.min(1, dt / 120);
+      const targetParX = reduced || !ptrInside ? 0 : ptrNormX * 12;
+      const targetParY = reduced || !ptrInside ? 0 : ptrNormY * 5;
+      smoothParX += (targetParX - smoothParX) * parLerp;
+      smoothParY += (targetParY - smoothParY) * parLerp;
+
       const smoothK = Math.min(1, dt / 110);
       const slotInfos = [];
       for (let i = 0; i < STAGE_SLOTS.length; i++) {
@@ -980,322 +1073,356 @@
         const st = slotStates[i];
         const cnt = slotCountOf(r, sl.key);
         const isHov = hoveredSlot === i;
-        const targetLight = cnt > 0 ? 1 : isHov ? 0.45 : 0;
+        const targetLight = cnt > 0 ? 1 : isHov ? 0.52 : 0;
         st.light += (targetLight - st.light) * (reduced ? 1 : smoothK);
         if (Math.abs(targetLight - st.light) < 0.01) st.light = targetLight;
 
+        const targetHov = isHov ? 1 : 0;
+        st.hoverAnim += (targetHov - st.hoverAnim) * (reduced ? 1 : Math.min(1, dt / 90));
+
         const cheering = st.cheerUntil > now;
         const farewell = !cheering && st.farewellUntil > now;
-        const cheerProg = cheering ? Math.max(0, Math.min(1, (now - st.cheerStart) / 1150)) : 0;
+        const cheerProg = cheering ? Math.max(0, Math.min(1, (now - st.cheerStart) / 1400)) : 0;
         const rippleProg = st.rippleStart && now - st.rippleStart < 780 ? (now - st.rippleStart) / 780 : 0;
-        let pose = 'idle';
         let jumpPx = 0;
-        let jumpWorld = 0;
-        let sym = null;
         if (cheering) {
-          pose = sl.cheerPose;
-          sym = sl.cheerSym;
-          const arc = Math.abs(Math.sin(cheerProg * Math.PI * 2));
-          jumpPx = -Math.round(arc * 16);
-          jumpWorld = arc * 0.36;
-        } else if (farewell) {
-          pose = 'wave';
-        } else if (cnt === 0) {
-          pose = isHov ? 'tilt' : 'sleep';
-          if (pose === 'sleep') sym = (tickIdx + i) % 6 < 3 ? 'z1' : 'z2';
-        } else {
-          pose = isHov ? 'tilt' : 'idle';
+          const damp = 1 - cheerProg * 0.68;
+          jumpPx = -Math.abs(Math.sin(cheerProg * Math.PI * 2.5)) * 22 * damp;
         }
-        const breath = pose === 'idle' && (tickIdx + i * 3) % 14 === 0;
-        const blink = pose === 'idle' && (tickIdx + i * 5) % 22 === 0;
-        slotInfos.push({
-          sl, st, cnt, isHov, light: st.light,
-          cheering, farewell, cheerProg, rippleProg,
-          kind: sl.kind, pose, sym, jumpPx, jumpWorld, breath, blink,
-          animTick: tickIdx + i,
-          clipTick: cheering ? Math.floor((now - st.cheerStart) / 120) : tickIdx + i,
-        });
+        slotInfos.push({ sl, st, cnt, isHov, light: st.light, hoverAnim: st.hoverAnim, cheering, farewell, cheerProg, rippleProg, jumpPx });
       }
 
-      // 2. 优先走 WebGL2 HD-2D 3D 视差像素舞台引擎
-      const glInst = ensureWebglStage();
-      if (glInst && !glInst.isContextLost()) {
-        const ok = glInst.render(now, { dt, light, reducedMotion: reduced, art, tickIdx, slotInfos });
-        if (ok) {
-          renderBackend = 'webgl2';
-          return;
-        }
-        handleWebglFallback();
-        return;
-      }
-
-      // 3. 2.5D 降级引擎
-      renderBackend = 'canvas2d';
+      // 2. 初始化高分抗锯齿 2D 绘图上下文
       const dpr = ensureCanvasBacking();
       const ctx = canvas.getContext?.('2d');
       if (!ctx) return;
-
       const hasGrad = isFn(ctx.createLinearGradient);
       const hasRad = isFn(ctx.createRadialGradient);
       const hasPoly = isFn(ctx.moveTo) && isFn(ctx.lineTo) && isFn(ctx.fill);
+      const hasEllipse = isFn(ctx.ellipse);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
       ctx.clearRect(0, 0, STAGE_W, STAGE_H);
 
-      const parX = reduced || !ptrInside ? 0 : Math.round(ptrNormX * 8);
-
-      // 3a) HD-2D 黑曜石星夜酒馆后墙（拱窗星月 + 书架 + 壁炉微光）
+      // 3a) 现代明亮 / 暗曜全景演播厅背景
       if (hasGrad) {
-        const bg = ctx.createLinearGradient(0, 0, 0, 248);
-        if (light) {
-          bg.addColorStop(0, '#efe7d6');
-          bg.addColorStop(0.55, '#f6efe2');
-          bg.addColorStop(1, '#e6d8be');
-        } else {
-          bg.addColorStop(0, '#080b14');
-          bg.addColorStop(0.55, '#121829');
-          bg.addColorStop(1, '#1d2438');
-        }
+        const bg = ctx.createLinearGradient(0, 0, 0, STAGE_H);
+        bg.addColorStop(0, light ? studioTint.l0 : studioTint.d0);
+        bg.addColorStop(0.62, light ? studioTint.l1 : studioTint.d1);
+        bg.addColorStop(1, light ? studioTint.l2 : studioTint.d2);
         ctx.fillStyle = bg;
       } else {
-        ctx.fillStyle = light ? '#f2eadc' : '#121726';
+        ctx.fillStyle = light ? studioTint.l1 : studioTint.d1;
       }
-      ctx.fillRect(0, 0, STAGE_W, 248);
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-      // 石砖纹理 + 哥特拱窗星月
-      ctx.fillStyle = light ? 'rgba(138,108,72,0.06)' : 'rgba(255,255,255,0.025)';
-      for (let y = 32; y < 238; y += 20) ctx.fillRect(0, y, STAGE_W, 1);
-      for (const wx of [146, 494]) {
-        const x0 = wx + Math.round(parX * 0.35);
-        ctx.fillStyle = light ? '#cbb899' : '#252d44';
-        ctx.fillRect(x0 - 38, 34, 76, 134);
-        ctx.fillStyle = light ? '#b8d1eb' : '#102454';
-        ctx.fillRect(x0 - 32, 42, 64, 120);
-        ctx.fillStyle = light ? '#fff8dc' : '#dceeff';
-        ctx.fillRect(x0 - 12, 60, 10, 10);
-        ctx.fillRect(x0 + 12, 82, 3, 3);
-        ctx.fillRect(x0 - 16, 108, 3, 3);
+      // 顶部柔光天窗与全景柔光弧
+      if (hasRad) {
+        const skyGlow = ctx.createRadialGradient(STAGE_W * 0.5 + smoothParX * 1.4, 24 + smoothParY, 18, STAGE_W * 0.5 + smoothParX * 1.4, 70, 340);
+        skyGlow.addColorStop(0, light ? 'rgba(255,255,255,0.88)' : `rgba(${studioTint.glow}, 0.22)`);
+        skyGlow.addColorStop(0.55, light ? `rgba(${studioTint.glow}, 0.12)` : `rgba(${studioTint.glow}, 0.06)`);
+        skyGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = skyGlow;
+        ctx.fillRect(0, 0, STAGE_W, 290);
       }
 
-      // 居中暖光壁炉
-      const hx = 320 + Math.round(parX * 0.5);
-      ctx.fillStyle = light ? '#a58d70' : '#2e3246';
-      ctx.fillRect(hx - 40, 152, 80, 96);
-      ctx.fillStyle = '#181116';
-      ctx.fillRect(hx - 26, 174, 52, 72);
-      ctx.fillStyle = '#e85d22';
-      ctx.fillRect(hx - 18, 212, 36, 30);
-      ctx.fillStyle = '#ffbc42';
-      ctx.fillRect(hx - 10, 200 + (tickIdx % 2) * 3, 20, 34);
+      // 柔和装饰性建筑光拱（视差背景层次）
+      if (hasEllipse && isFn(ctx.stroke)) {
+        ctx.save();
+        ctx.strokeStyle = light ? `rgba(${studioTint.glow}, 0.16)` : `rgba(${studioTint.glow}, 0.14)`;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.ellipse(STAGE_W * 0.5 + smoothParX * 0.65, 250, 276, 178, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = light ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(STAGE_W * 0.5 + smoothParX * 0.4, 252, 224, 142, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // 散景暖光点
-      const bokeh = [[52, 72, 16], [164, 54, 12], [274, 82, 18], [392, 60, 14], [510, 74, 16], [596, 56, 12]];
+      // 漂浮柔焦空气光斑（散景 Bokeh）
+      const bokeh = [
+        [68, 66, 22, '56,189,248'], [178, 48, 16, '167,139,250'], [316, 56, 26, studioTint.glow],
+        [458, 44, 18, '251,146,60'], [576, 72, 24, '56,189,248'], [254, 114, 13, '94,234,212'],
+        [412, 108, 14, '167,139,250'],
+      ];
       for (let i = 0; i < bokeh.length; i++) {
-        const [bx, by, br] = bokeh[i];
-        const drift = Math.sin(now / 2600 + i * 1.4) * 4;
+        const [bx, by, br, colRgb] = bokeh[i];
+        const driftX = reduced ? 0 : Math.sin(now / 3200 + i * 1.7) * 5;
+        const driftY = reduced ? 0 : Math.cos(now / 2600 + i * 1.3) * 4;
+        const px = bx + smoothParX * 0.75 + driftX;
+        const py = by + smoothParY * 0.5 + driftY;
         if (hasRad) {
-          const g = ctx.createRadialGradient(bx + parX * 0.5, by + drift, 1, bx + parX * 0.5, by + drift, br);
-          g.addColorStop(0, light ? 'rgba(245,180,92,0.18)' : 'rgba(251,191,36,0.14)');
+          const g = ctx.createRadialGradient(px, py, 1, px, py, br);
+          g.addColorStop(0, `rgba(${colRgb}, ${light ? 0.16 : 0.18})`);
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
-          ctx.fillRect(bx + parX * 0.5 - br, by + drift - br, br * 2, br * 2);
+          ctx.fillRect(px - br, py - br, br * 2, br * 2);
         }
       }
 
-      // 顶部木石横梁
-      ctx.fillStyle = light ? '#8c6d4f' : '#0f1320';
-      ctx.fillRect(0, 0, STAGE_W, 14);
-      ctx.fillStyle = light ? '#b08e68' : '#232c44';
-      ctx.fillRect(0, 14, STAGE_W, 3);
-
-      // 3b) 透视拼花木石舞台地板 + 阶梯台沿厚度
+      // 3b) 现代镜面/磨砂质感展示地台（曲线地平线 + 柔光高光带）
+      const floorTopY = 236;
       if (hasGrad) {
-        const fl = ctx.createLinearGradient(0, 244, 0, 330);
+        const fl = ctx.createLinearGradient(0, floorTopY, 0, STAGE_H);
         if (light) {
-          fl.addColorStop(0, '#d8c5a5');
-          fl.addColorStop(1, '#c4ad89');
+          fl.addColorStop(0, 'rgba(255,255,255,0.72)');
+          fl.addColorStop(0.55, 'rgba(241,248,254,0.88)');
+          fl.addColorStop(1, 'rgba(226,238,249,0.96)');
         } else {
-          fl.addColorStop(0, '#2a2029');
-          fl.addColorStop(1, '#18141f');
+          fl.addColorStop(0, 'rgba(24,35,56,0.78)');
+          fl.addColorStop(0.55, 'rgba(15,23,40,0.92)');
+          fl.addColorStop(1, 'rgba(10,15,28,0.98)');
         }
         ctx.fillStyle = fl;
       } else {
-        ctx.fillStyle = light ? '#d2be9c' : '#1b1822';
+        ctx.fillStyle = light ? '#eef5fb' : '#111827';
       }
-      ctx.fillRect(0, 244, STAGE_W, 86);
+      ctx.fillRect(0, floorTopY, STAGE_W, STAGE_H - floorTopY);
 
-      ctx.fillStyle = light ? 'rgba(92,66,38,0.18)' : 'rgba(255,255,255,0.06)';
-      ctx.fillRect(0, 244, STAGE_W, 2);
-      for (const py of [266, 288, 310]) ctx.fillRect(0, py, STAGE_W, 1);
-      if (hasPoly && isFn(ctx.stroke)) {
-        ctx.save();
-        ctx.strokeStyle = light ? 'rgba(92,66,38,0.14)' : 'rgba(255,255,255,0.045)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= 10; i++) {
-          const topX = 32 + i * 57.6;
-          const botX = (topX - STAGE_W / 2) * 1.26 + STAGE_W / 2;
-          ctx.beginPath();
-          ctx.moveTo(Math.round(topX), 245);
-          ctx.lineTo(Math.round(botX), 328);
-          ctx.stroke();
-        }
-        ctx.restore();
+      // 舞台地平线柔光分割线
+      if (hasGrad) {
+        const hl = ctx.createLinearGradient(24, floorTopY, STAGE_W - 24, floorTopY);
+        hl.addColorStop(0, 'rgba(255,255,255,0)');
+        hl.addColorStop(0.5, light ? 'rgba(255,255,255,0.95)' : `rgba(${studioTint.glow}, 0.36)`);
+        hl.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hl;
+        ctx.fillRect(24, floorTopY, STAGE_W - 48, 1.5);
       }
 
-      // 立体舞台前缘与台阶深影
-      ctx.fillStyle = light ? '#b59971' : '#322b3e';
-      ctx.fillRect(0, 328, STAGE_W, 4);
-      ctx.fillStyle = light ? '#8d704c' : '#120f18';
-      ctx.fillRect(0, 332, STAGE_W, 16);
-      ctx.fillStyle = light ? 'rgba(72,52,32,0.22)' : 'rgba(0,0,0,0.55)';
-      ctx.fillRect(0, 348, STAGE_W, 12);
+      // 3c) 逐角色绘制柔光底座、体积聚光束、高清 Q 版萌娘与互动粒子
+      const redrawOnReady = () => { if (isOpen && !disposed && !doc.hidden) drawStageFrame(nowMs(), true); };
+      const u = uiText(getLang()) || {};
 
-      // 第 5 站位（右侧抬高苔藓迷你蟹专属双层石台）
-      const mPlatX = 502;
-      const mPlatW = 126;
-      const mPlatY = 232;
-      ctx.fillStyle = light ? 'rgba(78,56,34,0.18)' : 'rgba(0,0,0,0.46)';
-      ctx.fillRect(mPlatX - 6, mPlatY + 12, mPlatW + 10, 68);
-      ctx.fillStyle = light ? '#e2d0b2' : '#312b3d';
-      ctx.fillRect(mPlatX, mPlatY, mPlatW, 66);
-      ctx.fillStyle = light ? '#79a878' : '#3a7d5c';
-      ctx.fillRect(mPlatX, mPlatY, mPlatW, 4);
-      ctx.fillStyle = light ? '#9d7f57' : '#181421';
-      ctx.fillRect(mPlatX, mPlatY + 66, mPlatW, 10);
-      ctx.fillStyle = light ? '#cfb791' : '#2a2436';
-      ctx.fillRect(mPlatX - 12, mPlatY + 26, 12, 44);
-      ctx.fillStyle = light ? '#9d7f57' : '#181421';
-      ctx.fillRect(mPlatX - 12, mPlatY + 70, 12, 6);
-
-      // 3c) 逐站位绘制地板光环、主角精灵与聚光灯
       for (let i = 0; i < slotInfos.length; i++) {
         const info = slotInfos[i];
-        const { sl, st, cnt, isHov, cheering, farewell, pose, sym, jumpPx, breath, blink, clipTick } = info;
-        const floorY = sl.key === 'm' ? 276 : 292;
-        ctx.fillStyle = light ? '#5e4934' : '#283148'; ctx.fillRect(sl.cx - 10, 14, 20, 6);
-        ctx.fillStyle = st.light > 0.05 ? `rgba(${sl.rayB}, ${0.35 + st.light * 0.65})` : (light ? '#9c8a74' : '#1b2030'); ctx.fillRect(sl.cx - 7, 20, 14, 4);
-        if (hasRad) {
-          const sh = ctx.createRadialGradient(sl.cx, floorY + 2, 5, sl.cx, floorY + 2, 44);
-          sh.addColorStop(0, light ? 'rgba(72,52,32,0.22)' : 'rgba(0,0,0,0.52)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = sh; ctx.fillRect(sl.cx - 46, floorY - 14, 92, 34);
-        }
-        if (st.light > 0.03 && hasRad) {
-          const glowR = 36 + st.light * 20, gl = ctx.createRadialGradient(sl.cx, floorY + 1, 2, sl.cx, floorY + 1, glowR), aBase = light ? 0.28 : 0.44;
-          gl.addColorStop(0, `rgba(${sl.rayB}, ${(aBase * st.light).toFixed(3)})`);
-          gl.addColorStop(0.55, `rgba(${sl.rayA}, ${(aBase * 0.48 * st.light).toFixed(3)})`);
-          gl.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.save(); ctx.translate(sl.cx, floorY + 1); ctx.scale(1, 0.38); ctx.fillStyle = gl; ctx.fillRect(-glowR, -glowR, glowR * 2, glowR * 2); ctx.restore();
-        }
-        if (info.rippleProg > 0 && info.rippleProg < 1 && isFn(ctx.ellipse) && isFn(ctx.stroke)) {
-          const rp = info.rippleProg;
-          ctx.save(); ctx.strokeStyle = `rgba(${sl.rayB}, ${((1 - rp) * 0.78).toFixed(3)})`; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.ellipse(sl.cx, floorY + 1, 18 + rp * 42, 6 + rp * 15, 0, 0, Math.PI * 2); ctx.stroke();
-          if (rp > 0.16) {
-            const rp2 = (rp - 0.16) / 0.84;
-            ctx.strokeStyle = `rgba(${sl.rayA}, ${((1 - rp2) * 0.45).toFixed(3)})`; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.ellipse(sl.cx, floorY + 1, 12 + rp2 * 32, 5 + rp2 * 11, 0, 0, Math.PI * 2); ctx.stroke();
-          }
-          ctx.restore();
-        }
-        const shadeAlpha = cnt === 0 && !isHov && !farewell ? (light ? 0.56 : 0.46) : 1;
-        ctx.save(); if (shadeAlpha < 1) ctx.globalAlpha = shadeAlpha;
-        if (sl.key !== 'm') {
-          const mainPx = 4, oxGrid = Math.round(sl.cx / mainPx) - 8, oyGrid = Math.round((floorY + jumpPx) / mainPx) - 10;
-          art.drawMainActor(ctx, sl.kind, pose, tickIdx + i, oxGrid, oyGrid, mainPx, { clipTick, sym, breath, blink, noShadow: true });
-        } else {
-          const mPx = 2;
-          const crabDefs = [{ id: 'cowboy', dx: -26, dy: 0, phase: 0 }, { id: 'shades', dx: 26, dy: 0, phase: 1 }, { id: 'wizard', dx: 0, dy: cnt > 0 ? -16 : 2, phase: 2 }];
-          for (const cd of crabDefs) {
-            const cJump = cheering
-              ? -Math.round(Math.abs(Math.sin((info.cheerProg + cd.phase * 0.18) * Math.PI * 2)) * 12)
-              : cnt > 0 && !reduced
-                ? -Math.round(Math.max(0, Math.sin(now / 420 + cd.phase * 1.6)) * 3)
-                : 0;
-            const gx = Math.round((sl.cx + cd.dx) / mPx) - 8;
-            const gy = Math.round((floorY + cd.dy + cJump) / mPx) - 8;
-            art.drawMiniCrab(ctx, cd.id, cheering || isHov ? 'trick' : 'idle', gx, gy, mPx);
-          }
-          if (cnt === 0 && !isHov && !farewell) {
-            ctx.fillStyle = light ? '#6d6258' : '#a8a194';
-            const zy = floorY - 38 - ((tickIdx % 4) < 2 ? 0 : 2);
-            ctx.fillRect(sl.cx + 14, zy, 6, 2);
-            ctx.fillRect(sl.cx + 16, zy + 2, 2, 2);
-            ctx.fillRect(sl.cx + 14, zy + 4, 6, 2);
-          }
-        }
-        ctx.restore();
+        const { sl, st, cnt, isHov, cheering, farewell, cheerProg, rippleProg, jumpPx, hoverAnim } = info;
+        const cx = sl.cx + smoothParX * 0.22;
+        const floorY = 296;
 
-        // 体积感丁达尔聚光灯 + 上升星尘
+        // 柔和顶部体积光束（先画在角色背后形成氛围光）
         if (st.light > 0.03 && hasPoly) {
           ctx.save();
           if (!light) ctx.globalCompositeOperation = 'lighter';
-          const coneTopW = 12;
-          const coneBotW = 58;
+          const beamTopW = 18;
+          const beamBotW = 68;
           if (hasGrad) {
-            const rayG = ctx.createLinearGradient(sl.cx, 22, sl.cx, floorY + 10);
-            const topA = (light ? 0.24 : 0.36) * st.light;
-            const midA = (light ? 0.11 : 0.17) * st.light;
+            const rayG = ctx.createLinearGradient(cx, 0, cx, floorY + 12);
+            const topA = (light ? 0.16 : 0.24) * st.light;
+            const midA = (light ? 0.08 : 0.12) * st.light;
             rayG.addColorStop(0, `rgba(${sl.rayB}, ${topA.toFixed(3)})`);
-            rayG.addColorStop(0.55, `rgba(${sl.rayA}, ${midA.toFixed(3)})`);
+            rayG.addColorStop(0.60, `rgba(${sl.rayA}, ${midA.toFixed(3)})`);
             rayG.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = rayG;
           } else {
-            ctx.fillStyle = `rgba(${sl.rayA}, ${(0.15 * st.light).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${sl.rayA}, ${(0.12 * st.light).toFixed(3)})`;
           }
           ctx.beginPath();
-          ctx.moveTo(sl.cx - coneTopW, 22);
-          ctx.lineTo(sl.cx + coneTopW, 22);
-          ctx.lineTo(sl.cx + coneBotW, floorY + 10);
-          ctx.lineTo(sl.cx - coneBotW, floorY + 10);
+          ctx.moveTo(cx - beamTopW + smoothParX * 0.4, 0);
+          ctx.lineTo(cx + beamTopW + smoothParX * 0.4, 0);
+          ctx.lineTo(cx + beamBotW, floorY + 12);
+          ctx.lineTo(cx - beamBotW, floorY + 12);
           ctx.closePath();
           ctx.fill();
+          ctx.restore();
+        }
 
-          if (hasGrad) {
-            const coreG = ctx.createLinearGradient(sl.cx, 22, sl.cx, floorY);
-            coreG.addColorStop(0, `rgba(${sl.rayB}, ${((light ? 0.18 : 0.28) * st.light).toFixed(3)})`);
-            coreG.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = coreG;
-            ctx.beginPath();
-            ctx.moveTo(sl.cx - 5, 22);
-            ctx.lineTo(sl.cx + 5, 22);
-            ctx.lineTo(sl.cx + 28, floorY + 2);
-            ctx.lineTo(sl.cx - 28, floorY + 2);
-            ctx.closePath();
-            ctx.fill();
-          }
-
-          for (const mt of st.motes) {
-            if (!reduced) mt.y -= mt.spd * (dt / 16);
-            if (mt.y < 0) mt.y = 210;
-            const prog = mt.y / 210;
-            const mx = Math.round(sl.cx + mt.x * (0.28 + prog * 0.72) + Math.sin(now / 900 + mt.ph) * 4);
-            const my = Math.round(32 + mt.y);
-            const tw = 0.45 + 0.55 * Math.sin(now / 450 + mt.ph);
-            ctx.fillStyle = `rgba(${sl.rayB}, ${(tw * st.light * (light ? 0.65 : 0.84)).toFixed(3)})`;
-            ctx.fillRect(mx, my, 2, 2);
-          }
-
-          for (let bi = st.burst.length - 1; bi >= 0; bi--) {
-            const b = st.burst[bi];
-            b.t += dt / 750;
-            if (b.t >= 1) { st.burst.splice(bi, 1); continue; }
-            const bx = Math.round(sl.cx + b.dx * (0.7 + b.t * 1.2));
-            const by = Math.round(floorY - 24 - b.t * 62 * b.vy);
-            ctx.fillStyle = `rgba(${sl.rayB}, ${((1 - b.t) * 0.92).toFixed(3)})`;
-            ctx.fillRect(bx, by, 2, 2);
+        // 底座外圈光盘 + 内圈柔光阴影
+        if (hasEllipse) {
+          ctx.save();
+          // 底座磨砂平台椭圆
+          ctx.beginPath();
+          ctx.ellipse(cx, floorY + 4, 54, 15, 0, 0, Math.PI * 2);
+          ctx.fillStyle = light
+            ? (cnt > 0 ? `rgba(${sl.rayA}, 0.10)` : 'rgba(148,163,184,0.10)')
+            : (cnt > 0 ? `rgba(${sl.rayA}, 0.16)` : 'rgba(148,163,184,0.08)');
+          ctx.fill();
+          if (isFn(ctx.stroke)) {
+            ctx.lineWidth = cnt > 0 ? 1.5 : 1;
+            ctx.strokeStyle = st.light > 0.05
+              ? `rgba(${sl.rayB}, ${(0.28 + st.light * 0.52).toFixed(3)})`
+              : (light ? 'rgba(148,163,184,0.28)' : 'rgba(148,163,184,0.18)');
+            ctx.stroke();
           }
           ctx.restore();
         }
-      }
 
-      // 3d) 电影级暗角 (Vignette)
-      if (hasRad) {
-        const vig = ctx.createRadialGradient(STAGE_W / 2, STAGE_H * 0.52, STAGE_W * 0.28, STAGE_W / 2, STAGE_H * 0.52, STAGE_W * 0.64);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, light ? 'rgba(92,68,42,0.16)' : 'rgba(5,7,14,0.58)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+        // 底座径向柔光晕
+        if (st.light > 0.03 && hasRad) {
+          const glowR = 46 + st.light * 18;
+          const gl = ctx.createRadialGradient(cx, floorY + 3, 2, cx, floorY + 3, glowR);
+          const aBase = light ? 0.24 : 0.38;
+          gl.addColorStop(0, `rgba(${sl.rayB}, ${(aBase * st.light).toFixed(3)})`);
+          gl.addColorStop(0.55, `rgba(${sl.rayA}, ${(aBase * 0.45 * st.light).toFixed(3)})`);
+          gl.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.translate(cx, floorY + 3);
+          ctx.scale(1, 0.30);
+          ctx.fillStyle = gl;
+          ctx.fillRect(-glowR, -glowR, glowR * 2, glowR * 2);
+          ctx.restore();
+        }
+
+        // 点击切换上场时的涟漪扩散光环
+        if (rippleProg > 0 && rippleProg < 1 && hasEllipse && isFn(ctx.stroke)) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(${sl.rayB}, ${((1 - rippleProg) * 0.78).toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(cx, floorY + 4, 28 + rippleProg * 48, 8 + rippleProg * 15, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 脚底接地柔影
+        if (hasRad) {
+          const shR = Math.max(16, 36 + jumpPx * 0.45);
+          const sh = ctx.createRadialGradient(cx, floorY + 2, 3, cx, floorY + 2, shR);
+          sh.addColorStop(0, light ? 'rgba(15,23,42,0.18)' : 'rgba(0,0,0,0.52)');
+          sh.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.translate(cx, floorY + 2);
+          ctx.scale(1, 0.32);
+          ctx.fillStyle = sh;
+          ctx.fillRect(-shR, -shR, shR * 2, shR * 2);
+          ctx.restore();
+        }
+
+        // 绘制高清 Q 版动漫透明立绘（带 60fps 呼吸弹性、悬停轻浮、点击欢呼弹跳）
+        const spriteImg = getStageChibiSprite(sl.kind, redrawOnReady);
+        const resting = cnt === 0 && !farewell;
+        const alphaVal = resting ? (0.44 + hoverAnim * 0.42) : 1;
+        const breathPhase = reduced ? 0 : Math.sin(now / 620 + i * 1.55);
+        const sleepSway = resting && !reduced ? Math.sin(now / 1100 + i * 1.2) * 0.025 : 0;
+        const cheerTilt = cheering && !reduced ? Math.sin(cheerProg * Math.PI * 4) * 0.08 * (1 - cheerProg * 0.5) : 0;
+        const hovLift = -hoverAnim * 6;
+        const idleBob = !resting && !reduced ? Math.sin(now / 620 + i * 1.55) * 1.8 : 0;
+        const sqY = cheering ? 1 + Math.sin(cheerProg * Math.PI * 5) * 0.07 : (resting ? 0.985 + breathPhase * 0.012 : 1 + breathPhase * 0.024);
+        const sqX = 1 / Math.sqrt(sqY);
+        const hoverScale = 1 + hoverAnim * 0.045;
+        const charFootY = floorY + 2 + jumpPx + hovLift + idleBob;
+
+        ctx.save();
+        ctx.globalAlpha = alphaVal;
+        ctx.translate(cx, charFootY);
+        ctx.rotate(cheerTilt + sleepSway + (isHov ? (i % 2 === 0 ? -0.028 : 0.028) * hoverAnim : 0));
+        ctx.scale(sqX * hoverScale, sqY * hoverScale);
+
+        if (spriteImg && spriteImg.naturalWidth > 0 && spriteImg.naturalHeight > 0) {
+          const targetH = 148;
+          const aspect = spriteImg.naturalWidth / spriteImg.naturalHeight;
+          const drawW = targetH * aspect;
+          const drawH = targetH;
+          if (!resting && light) {
+            ctx.shadowColor = `rgba(${sl.rayA}, 0.22)`;
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetY = 4;
+          } else if (!resting && !light) {
+            ctx.shadowColor = `rgba(${sl.rayB}, 0.34)`;
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 2;
+          }
+          ctx.drawImage(spriteImg, -drawW / 2, -drawH, drawW, drawH);
+        } else {
+          // 极少数未解码瞬间的兜底占位
+          const mainPx = 4;
+          art.drawMainActor(ctx, sl.kind, cnt > 0 ? 'idle' : 'sleep', tickIdx + i, -8, -10, mainPx, { noShadow: true });
+        }
+        ctx.restore();
+
+        // 休息中柔滑浮动矢量 Zzz
+        if (resting && !isHov) {
+          ctx.save();
+          ctx.font = '700 12px "Noto Sans SC", "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let z = 0; z < 2; z++) {
+            const zProg = reduced ? (0.35 + z * 0.35) : (((now / 2200) + i * 0.23 + z * 0.5) % 1);
+            const zx = cx + 32 + z * 11 + Math.sin(zProg * Math.PI * 2) * 3;
+            const zy = floorY - 120 - zProg * 28;
+            const za = Math.sin(zProg * Math.PI) * 0.72;
+            ctx.fillStyle = light ? `rgba(100,116,139,${za.toFixed(3)})` : `rgba(203,213,225,${za.toFixed(3)})`;
+            ctx.fillText(z === 0 ? 'Z' : 'z', zx, zy);
+          }
+          ctx.restore();
+        }
+
+        // 上场角色上升柔光星尘 + 点击欢呼爱心/四芒星粒子
+        if (st.light > 0.05) {
+          ctx.save();
+          for (const mt of st.motes) {
+            if (!reduced) mt.y -= mt.spd * (dt / 16);
+            if (mt.y < 0) mt.y = 200;
+            const prog = mt.y / 200;
+            const mx = cx + mt.x * (0.45 + prog * 0.55) + Math.sin(now / 950 + mt.ph) * 4;
+            const my = floorY - 18 - (200 - mt.y) * 0.88;
+            const tw = (0.40 + 0.60 * Math.sin(now / 480 + mt.ph)) * Math.sin(prog * Math.PI);
+            if (tw > 0.05) {
+              ctx.beginPath();
+              ctx.arc(mx, my, mt.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${sl.rayB}, ${(tw * st.light * (light ? 0.58 : 0.78)).toFixed(3)})`;
+              ctx.fill();
+            }
+          }
+          for (let bi = st.burst.length - 1; bi >= 0; bi--) {
+            const b = st.burst[bi];
+            b.t += dt / 820;
+            if (b.t >= 1) { st.burst.splice(bi, 1); continue; }
+            const bx = cx + b.dx * (0.8 + b.t * 1.15);
+            const by = floorY - 76 - b.t * 68 * b.vy;
+            const ba = ((1 - b.t) * 0.92).toFixed(3);
+            const col = `rgba(${b.isHeart ? sl.rayA : sl.rayB}, ${ba})`;
+            if (b.isHeart && sl.cheerSym === 'heart') drawStageHeart(ctx, bx, by, b.size * 1.35, col);
+            else drawStageSparkStar(ctx, bx, by, b.size * 1.4, col);
+          }
+          ctx.restore();
+        }
+
+        // 点击上场时头顶毛玻璃欢迎气泡
+        if (cheering && sl.greet) {
+          const fadeIn = Math.min(1, cheerProg / 0.14);
+          const fadeOut = cheerProg > 0.74 ? Math.max(0, (1 - cheerProg) / 0.26) : 1;
+          const bAlpha = fadeIn * fadeOut;
+          if (bAlpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = bAlpha;
+            ctx.font = '600 11.5px "Noto Sans SC", "Segoe UI", system-ui, sans-serif';
+            const tw = ctx.measureText(sl.greet).width;
+            const bw = tw + 18;
+            const bh = 24;
+            const bx = Math.max(12, Math.min(STAGE_W - bw - 12, cx - bw / 2));
+            const by = floorY - 178 - cheerProg * 10;
+            ctx.fillStyle = light ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.88)';
+            ctx.strokeStyle = `rgba(${sl.rayA}, 0.52)`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            if (isFn(ctx.roundRect)) ctx.roundRect(bx, by, bw, bh, 12);
+            else ctx.rect(bx, by, bw, bh);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = light ? '#0F172A' : '#F8FAFC';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(sl.greet, bx + bw / 2, by + bh / 2 + 0.5);
+            ctx.restore();
+          }
+        }
+
+        // 底座下方轻盈角色名牌（悬停或高亮时清晰展示）
+        const lblAlpha = cnt > 0 ? 0.88 : (0.48 + hoverAnim * 0.46);
+        const lblText = u[sl.i18nKey] || sl.fb;
+        ctx.save();
+        ctx.globalAlpha = lblAlpha;
+        ctx.font = '600 11px "Noto Sans SC", "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = light ? (cnt > 0 ? '#1E293B' : '#64748B') : (cnt > 0 ? '#F1F5F9' : '#94A3B8');
+        ctx.fillText(lblText, cx, floorY + 32);
+        ctx.restore();
       }
     };
 
@@ -2039,22 +2166,22 @@
         const chipsEl = qs(mRosterEl, '[data-ag-mascot-summary-chips]');
         if (chipsEl) {
           const spInfo = [
-            ['c', '#d97757', u.mascotSpeciesCrab || 'Claude Crab', r.c],
-            ['k', '#947fd6', u.mascotSpeciesCat || 'Gemini Cat', r.k],
-            ['d', '#d7dfef', u.mascotSpeciesDragon || 'GPT Dragon', r.d],
-            ['w', '#4e6fff', u.mascotSpeciesWhale || 'DeepSeek Whale', r.w],
+            ['c', '#EA580C', u.mascotSpeciesCrab || 'Claude 小克', r.c],
+            ['k', '#8B5CF6', u.mascotSpeciesCat || 'Gemini 哈基米', r.k],
+            ['d', '#0EA5E9', u.mascotSpeciesDragon || 'Codex 白龙娘', r.d],
+            ['w', '#2563EB', u.mascotSpeciesWhale || 'DeepSeek 大肥鱼', r.w],
           ].filter((x) => x[3] > 0);
-          const chipSig = `${spInfo.map((x) => x[0] + x[3]).join(',')}|${r.minis ? 1 : 0}|${l}`;
+          const chipSig = `${spInfo.map((x) => x[0] + x[3]).join(',')}|${l}`;
           if (chipsEl.__agChipSig !== chipSig) {
             chipsEl.__agChipSig = chipSig;
             while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
-            if (!spInfo.length && !r.minis) {
+            if (!spInfo.length) {
               const restTag = doc.createElement('span');
               restTag[K_TC] = u.mascotStagePresetOff || 'All Resting';
               if (restTag.style) O.assign(restTag.style, { fontSize: '11px', opacity: '0.68' });
               ap(chipsEl, restTag);
             } else {
-              for (const [sp, col, nm, cnt] of spInfo) {
+              for (const [sp, col, nm] of spInfo) {
                 const chip = doc.createElement('span');
                 sa(chip, 'data-ag-summary-sp', sp);
                 if (chip.style) {
@@ -2062,7 +2189,7 @@
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
-                    padding: '1px 6px',
+                    padding: '1px 7px',
                     borderRadius: '999px',
                     fontSize: '10.5px',
                     border: '1px solid var(--ag-cs-border, rgba(148,163,184,0.24))',
@@ -2075,7 +2202,7 @@
                   O.assign(dot.style, {
                     width: '6px',
                     height: '6px',
-                    borderRadius: '2px',
+                    borderRadius: '999px',
                     background: col,
                     flexShrink: '0',
                   });
@@ -2084,23 +2211,6 @@
                 txt[K_TC] = nm;
                 ap(chip, dot, txt);
                 ap(chipsEl, chip);
-              }
-              if (r.minis) {
-                const mChip = doc.createElement('span');
-                sa(mChip, 'data-ag-summary-sp', 'm');
-                mChip[K_TC] = u.mascotRosterMinis || '+3 Mini Crabs';
-                if (mChip.style) {
-                  O.assign(mChip.style, {
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '1px 6px',
-                    borderRadius: '999px',
-                    fontSize: '10.5px',
-                    border: '1px solid rgba(251,146,60,0.45)',
-                    background: 'rgba(251,146,60,0.12)',
-                  });
-                }
-                ap(chipsEl, mChip);
               }
             }
           }
@@ -2459,7 +2569,6 @@
             RS('mascot', [
               ['crab', U('optMascotCrab', 'Dual')],
               ['quad', U('optMascotQuad', 'Quad')],
-              ['quad-minis', U('optMascotQuadMinis', 'Quad + Crabs')],
               ['off', U('optMascotOff', U('offLabel', 'Off'))],
             ]),
             RS('sidebarRestyle', onOff, 'Sidebar'),

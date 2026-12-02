@@ -197,6 +197,28 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
   })()`;
   }
 
+  /**
+   * 从 dual-mascot-rig.js 提取四位高清 Q 版动漫桌宠的内联 WebP Data URI 映射 JSON，
+   * 供设置面板选角舞台在桌宠关闭（mascot=off）时也能独立渲染清晰立绘。
+   *
+   * @param {string} baseDir - 插件源码根目录绝对路径
+   * @returns {string} 校验合法的 JSON 字符串；提取失败或不存在时返回空字符串
+   */
+  function extractChibiSpriteUrisJson(baseDir) {
+    const rigPath = path.join(baseDir, 'dual-mascot-rig.js');
+    if (!fs.existsSync(rigPath)) return '';
+    try {
+      const src = fs.readFileSync(rigPath, 'utf8');
+      const m = /\/\*__CHIBI_URIS_START__\*\/([\s\S]*?)\/\*__CHIBI_URIS_END__\*\//.exec(src);
+      if (!m || !m[1]) return '';
+      const parsed = JSON.parse(m[1]);
+      if (!parsed || typeof parsed !== 'object') return '';
+      return JSON.stringify(parsed);
+    } catch {
+      return '';
+    }
+  }
+
   function readCompiledSettingsChannelAssets(opts = null) {
     const locPath = path.join(rootDir, 'i18n-locales.js');
     const setPath = path.join(rootDir, 'settings-panel.js');
@@ -205,17 +227,15 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
     }
     const locTrPath = path.join(rootDir, 'src', 'runtime', 'i18n-tr-locale.js');
     const brandPath = path.join(rootDir, 'assets', 'brand-mark-svg.js');
-    const atlasPath = path.join(rootDir, 'vendor', 'clawd-mascot', 'tavern-atlas-data.js');
-    const stageGlPath = path.join(rootDir, 'vendor', 'clawd-mascot', 'octopath-stage-webgl.js');
+    const rigPath = path.join(rootDir, 'dual-mascot-rig.js');
     const i18nExtPath = path.join(rootDir, 'src', 'runtime', 'i18n-ext-beta4.js');
     const setExtPath = path.join(rootDir, 'src', 'runtime', 'settings-ext-beta4.js');
     const hasLocTr = fs.existsSync(locTrPath);
     const hasBrand = fs.existsSync(brandPath);
-    const hasAtlas = fs.existsSync(atlasPath);
-    const hasStageGl = fs.existsSync(stageGlPath);
+    const hasRig = fs.existsSync(rigPath);
     const hasI18nExt = fs.existsSync(i18nExtPath);
     const hasSetExt = fs.existsSync(setExtPath);
-    const sig = `${hasLocTr ? getFileSig(locTrPath) : '0'}|${getFileSig(locPath)}|${hasBrand ? getFileSig(brandPath) : '0'}|${hasAtlas ? getFileSig(atlasPath) : '0'}|${hasStageGl ? getFileSig(stageGlPath) : '0'}|${getFileSig(setPath)}|${hasI18nExt ? getFileSig(i18nExtPath) : '0'}|${hasSetExt ? getFileSig(setExtPath) : '0'}`;
+    const sig = `${hasLocTr ? getFileSig(locTrPath) : '0'}|${getFileSig(locPath)}|${hasBrand ? getFileSig(brandPath) : '0'}|chibi:${hasRig ? getFileSig(rigPath) : '0'}|${getFileSig(setPath)}|${hasI18nExt ? getFileSig(i18nExtPath) : '0'}|${hasSetExt ? getFileSig(setExtPath) : '0'}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('settings');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
@@ -225,8 +245,7 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
     if (hasLocTr) fileEntries.push({ rel: 'src/runtime/i18n-tr-locale.js', fullPath: locTrPath });
     fileEntries.push({ rel: 'i18n-locales.js', fullPath: locPath });
     if (hasBrand) fileEntries.push({ rel: 'assets/brand-mark-svg.js', fullPath: brandPath });
-    if (hasAtlas) fileEntries.push({ rel: 'vendor/clawd-mascot/tavern-atlas-data.js', fullPath: atlasPath });
-    if (hasStageGl) fileEntries.push({ rel: 'vendor/clawd-mascot/octopath-stage-webgl.js', fullPath: stageGlPath });
+    if (hasRig) fileEntries.push({ rel: 'dual-mascot-rig.js', fullPath: rigPath });
     if (hasI18nExt) fileEntries.push({ rel: 'src/runtime/i18n-ext-beta4.js', fullPath: i18nExtPath });
     fileEntries.push({ rel: 'settings-panel.js', fullPath: setPath });
     if (hasSetExt) fileEntries.push({ rel: 'src/runtime/settings-ext-beta4.js', fullPath: setExtPath });
@@ -246,8 +265,10 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
         }
         parts.push(minifySingleSource(fs.readFileSync(locPath, 'utf8'), { allowMemberProps: false }));
         if (hasBrand) parts.push(minifySingleSource(fs.readFileSync(brandPath, 'utf8'), { allowMemberProps: false }));
-        if (hasAtlas) parts.push(fs.readFileSync(atlasPath, 'utf8').trim());
-        if (hasStageGl) parts.push(minifySingleSource(minifyEmbeddedGlslTemplates(fs.readFileSync(stageGlPath, 'utf8')), { allowMemberProps: false }));
+        const chibiJson = hasRig ? extractChibiSpriteUrisJson(rootDir) : '';
+        if (chibiJson) {
+          parts.push(`globalThis.__agChibiSprites=${chibiJson};if(typeof window!=="undefined")window.__agChibiSprites=globalThis.__agChibiSprites`);
+        }
         if (hasI18nExt) {
           try { delete require.cache[require.resolve(i18nExtPath)]; } catch {}
           const extMod = require(i18nExtPath);

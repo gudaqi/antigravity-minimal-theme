@@ -2287,9 +2287,9 @@
     off: { c: 0, k: 0, d: 0, w: 0, minis: false },
     crab: { c: 1, k: 1, d: 0, w: 0, minis: false },
     dual: { c: 1, k: 1, d: 0, w: 0, minis: false },
-    minis: { c: 1, k: 1, d: 0, w: 0, minis: true },
+    minis: { c: 1, k: 1, d: 0, w: 0, minis: false },
     quad: { c: 1, k: 1, d: 1, w: 1, minis: false },
-    'quad-minis': { c: 1, k: 1, d: 1, w: 1, minis: true },
+    'quad-minis': { c: 1, k: 1, d: 1, w: 1, minis: false },
   };
 
   function parseMascotSpec(raw) {
@@ -2299,7 +2299,7 @@
     if (!raw.startsWith('r:') || raw.length <= 2) return null;
     const m = /^r:(?:([ckdw][0-4](?:,[ckdw][0-4])*)?(\+m)?)$/.exec(raw);
     if (!m) return null;
-    const out = { c: 0, k: 0, d: 0, w: 0, minis: Boolean(m[2]) };
+    const out = { c: 0, k: 0, d: 0, w: 0, minis: false };
     const seen = new Set();
     let rawTotal = 0;
     let total = 0;
@@ -5694,6 +5694,7 @@
 
   const mascotArt = {
     source: 'ch10-rig', PALETTES, MINI_SPRITES, MINI_ANIM_FRAMES, PROPS, SYMS, buildClipLayers, drawLayerSet,
+    CHIBI_SPRITE_URIS, getChibiSpriteImage, CHIBI_PERSONAS,
     drawMainActor(ctx, kind, poseKey, tickIdx, oxGrid, oyGrid, pxSize, opts = {}) {
       if (!ctx) return 0;
       const layers = buildClipLayers(kind, poseKey, tickIdx, opts);
