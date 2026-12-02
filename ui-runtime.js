@@ -100,7 +100,7 @@ out.performanceMode = normPerfMode(out.performanceMode);
 out.homeLayout = out.homeMode = pickOf(out.homeLayout ?? out.homeMode, 'classic|off', 'studio');
 out.ambientIntensity = String(out.ambientIntensity ?? '100');
 for (const [k, s, d] of [
-['palette', 'host|obsidian|warm', 'obsidian'], ['motionLevel', 'off|subtle|standard|ultra', 'ultra'],
+['palette', 'host|obsidian|warm|codex', 'obsidian'], ['motionLevel', 'off|subtle|standard|ultra', 'ultra'],
 ['targetFps', '60|120|180|native', '180'], ['telemetryModule', 'on|off', 'auto'],
 ['effortSliderModule', 'on|off', 'auto'], ['hostLocalization', 'on|off', 'auto'],
 ['thoughtTranslate', 'machine|ai', 'off'], ['accentTone', 'follow|cobalt|iris|amber|mono', 'follow'],
@@ -282,7 +282,7 @@ if (['theme-dark', 'dark', 'dark-theme'].some((c) => l.contains(c))) return true
 return true;
 };
 
-const getEffectivePalette = () => pickOf(cfg.palette === 'claude' ? 'warm' : cfg.palette, 'obsidian|warm|host', 'obsidian');
+const getEffectivePalette = () => pickOf(cfg.palette === 'claude' ? 'warm' : cfg.palette, 'obsidian|warm|codex|host', 'obsidian');
 const getLightPreset = () => (cfg.lightPreset === 'alabaster' ? 'alabaster' : 'crystal');
 const getMotionLevel = () => pickOf(cfg.motionLevel, 'off|subtle|standard|ultra', 'ultra');
 const syncBlurCss = (h) => h && tA(h, 'data-ag-cs-blur-p', normPerfMode(cfg.performanceMode) === 'performance' && (ha(h, BLUR_ATTR) || ha(h, 'data-ag-pp-open')));
@@ -1281,8 +1281,8 @@ streamChoreoCtl.scheduleTransient(() => pill.remove(), 240);
 };
   const formatSettingsSummary = (lang, ui) => {
     const pal = getEffectivePalette(), ml = getMotionLevel();
-    const pL = pal === 'host' ? ui.optHost || 'Host' : pal === 'warm' ? ui.optWarm || 'Alabaster' : ui.optObsidian || 'Obsidian';
-    const lP = getLightPreset() === 'alabaster' ? ui.optLightAlabaster || 'Warm Alabaster' : ui.optLightCrystal || 'Daylight Crystal';
+    const pL = pal === 'host' ? ui.optHost || 'Host' : pal === 'warm' ? ui.optWarm || 'Alabaster' : pal === 'codex' ? ui.optCodex || 'Codex Minimal' : ui.optObsidian || 'Obsidian';
+    const lP = pal === 'codex' ? (isDarkTheme() ? (ui.optCodexDark || 'Codex Dark') : (ui.optCodexLight || 'Codex Light')) : (getLightPreset() === 'alabaster' ? ui.optLightAlabaster || 'Warm Alabaster' : ui.optLightCrystal || 'Daylight Crystal');
     const mL = ml === 'off' ? ui.optMotionOff || 'Off' : ml === 'subtle' ? ui.optMotionSubtle || 'Subtle' : ml === 'standard' ? ui.optMotionStandard || 'Standard' : ui.optMotionUltra || 'Ultra';
     return `${pL} · ${lP} · ${mL}`;
   };

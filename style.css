@@ -98,7 +98,7 @@ color-scheme:light!important;--background:#F6F4EE !important;--content:#F6F4EE!i
 --ag-cs-surface-sh:0 1px 3px #2A20140F,0 10px 26px -6px #4434201A,0 0 0 1px #2A201411;--_bs:0 1px 2px #2A20140D,inset 0 1px 0 #FFFFFFD6;--ag-stream-f0:#1C18142E;--ag-stream-f1:#1C18146B;--ag-stream-f2:#1C1814A8;--ag-stream-f3:#1C1814D9;--ag-stream-f4:#1C1814F0;
 }
 }
-&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"]),&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"])>body{
+&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"],[data-ag-cs-palette="codex"]),&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"],[data-ag-cs-palette="codex"])>body{
 --glass:var(--ag-cs-popover-bg,var(--card))!important;--glass-border:var(--card-border)!important;--home-glow:transparent!important;--glass-highlight:var(--ag-cs-specular) !important;--glass-shadow:var(--_gs)!important;--nux-chip-shadow:var(--_cp)!important;
 --onyx-frame:var(--sidebar)!important;--onyx-well:var(--content)!important;--onyx-raised:var(--card)!important;--onyx-selected:var(--_ss)!important;--onyx-key:var(--ag-cs-tonal-3)!important;--shell-canvas:var(--sidebar)!important;--card-edge:var(--card-border)!important;
 --fg-cursor:var(--primary)!important;--focus-ring-color:var(--ag-prism-g42)!important;--nux-focus-ring:color-mix(in srgb,var(--primary) 52%,#0000)!important;--focus-ring-offset-color:var(--background)!important;--bg-selection:color-mix(in srgb,var(--primary) 24%,#0000)!important;
@@ -116,8 +116,8 @@ color-scheme:light!important;--background:#F6F4EE !important;--content:#F6F4EE!i
 --sash-line:var(--ag-cs-border-1)!important;--sash-glow:var(--ag-prism-g42)!important;
 --sdk-color-surface:var(--ag-cs-tonal-2)!important;--sdk-color-canvas:var(--ag-cs-tonal-0)!important;--sdk-toolbar-bg:var(--ag-cs-tonal-2)!important;--sdk-sidebar-bg:var(--sidebar,var(--ag-cs-tonal-1))!important;--sdk-primary:var(--primary)!important;--sdk-border:var(--ag-cs-border-1)!important;
 }
-&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"])>body:not([data-has-browser-hole="true"]){background:var(--body-background,var(--background))!important;color:var(--foreground)!important;font-family:var(--font-sans)!important}
-&>body[data-has-browser-hole="true"],&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"])>body[data-has-browser-hole="true"]{--body-background:0 0!important;background-color:transparent!important;background-image:none!important;color:var(--foreground)!important}
+&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"],[data-ag-cs-palette="codex"])>body:not([data-has-browser-hole="true"]){background:var(--body-background,var(--background))!important;color:var(--foreground)!important;font-family:var(--font-sans)!important}
+&>body[data-has-browser-hole="true"],&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"],[data-ag-cs-palette="codex"])>body[data-has-browser-hole="true"]{--body-background:0 0!important;background-color:transparent!important;background-image:none!important;color:var(--foreground)!important}
 &[data-ag-cs-home="off"],&[data-ag-cs-home="off"]>body{--home-glow:color-mix(in srgb,var(--primary,#669DF6) 11%,transparent)!important}
 &[data-ag-cs-palette="host"],&[data-ag-cs-palette="host"]>body{
 --_cv:var(--background,#0E0E11);--ag-cs-sidebar:var(--sidebar,#09090B);
@@ -1154,4 +1154,227 @@ html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-bubble{
 }
 html[data-ag-cs-style][data-ag-cs-theme="dark"] .ag-chibi-bubble[data-mode="tag"]{
   color:#CBD5E1!important;
+}
+/* === Codex 极简主题 (OpenAI Codex Desktop 1:1 视觉与布局质感) === */
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"],
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"]>body{
+  color-scheme:light!important;
+  --background:#FFFFFF!important;--content:#FFFFFF!important;
+  --shell:#F7F7F8!important;--body-background:#F7F7F8!important;
+  --sidebar:#F7F7F8!important;--sidebar-muted:rgba(0,0,0,.04)!important;--sidebar-secondary:rgba(0,0,0,.065)!important;
+  --card:#FFFFFF!important;--card-border:rgba(0,0,0,.085)!important;--border:rgba(0,0,0,.065)!important;
+  --ag-cs-tonal-0:#F3F3F5;--ag-cs-tonal-1:#F7F7F8;--ag-cs-tonal-2:#FFFFFF;--ag-cs-tonal-3:#F4F4F5;--ag-cs-tonal-4:#FFFFFF;
+  --secondary:#F4F4F5!important;--muted:#F7F7F8!important;
+  --foreground:#171717!important;--secondary-foreground:#3F3F46!important;
+  --muted-foreground:#71717A!important;--placeholder:#A1A1AA!important;
+  --primary:#18181B!important;--primary-foreground:#FFFFFF!important;
+  --link:#18181B!important;--error:#DC2626!important;--warning:#D97706!important;--success:#16A34A!important;
+  --scrim:rgba(0,0,0,.28)!important;
+  --ag-cs-accent:#18181B;--ag-ambient-mul:0;--ag-prism-strength:0;
+  --_cv:#FFFFFF;--_cg:#FFFFFF;--ag-cs-panel-bg:#FFFFFF;--ag-cs-popover-bg:#FFFFFF;--ag-cs-pill-bg:#F4F4F5;--ag-cs-menu-bg-l:rgba(255,255,255,.98);
+  --ag-cs-bubble:#F4F4F5;--ag-cs-specular:transparent;--_sp:none;--_sh:none;
+  --_di:#52525B;--_nd:#E4E4E7;--_na:#3F3F46;--_ng:none;--_sb:#18181B;--_sg:none;--_rb:#27272A;
+  --_g0:#18181B;--_g1:#FFFFFF;--_g2:transparent;--_g3:none;--_g4:#D4D4D8;--_g5:#FFFFFF;
+  --_x0:#18181B;--_kc:#18181B;--_x1:#FFFFFF;--_x2:#FFFFFF;--_x3:none;--_ks:none;
+  --_cx:0 4px 20px rgba(0,0,0,.045),0 1px 3px rgba(0,0,0,.03);
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"],
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"]>body{
+  color-scheme:dark!important;
+  --background:#212121!important;--content:#212121!important;
+  --shell:#171717!important;--body-background:#171717!important;
+  --sidebar:#171717!important;--sidebar-muted:rgba(255,255,255,.05)!important;--sidebar-secondary:rgba(255,255,255,.09)!important;
+  --card:#2A2A2A!important;--card-border:rgba(255,255,255,.09)!important;--border:rgba(255,255,255,.07)!important;
+  --ag-cs-tonal-0:#141414;--ag-cs-tonal-1:#171717;--ag-cs-tonal-2:#212121;--ag-cs-tonal-3:#2A2A2A;--ag-cs-tonal-4:#323232;
+  --secondary:#2A2A2A!important;--muted:#262626!important;
+  --foreground:#ECECEC!important;--secondary-foreground:#D4D4D8!important;
+  --muted-foreground:#9A9AA0!important;--placeholder:#71717A!important;
+  --primary:#ECECEC!important;--primary-foreground:#171717!important;
+  --link:#ECECEC!important;--error:#F87171!important;--warning:#FBBF24!important;--success:#4ADE80!important;
+  --scrim:rgba(0,0,0,.58)!important;
+  --ag-cs-accent:#ECECEC;--ag-ambient-mul:0;--ag-prism-strength:0;
+  --_cv:#212121;--_cg:#2A2A2A;--ag-cs-panel-bg:#242424;--ag-cs-popover-bg:#282828;--ag-cs-pill-bg:#2F2F2F;--ag-cs-menu-bg:rgba(36,36,36,.98);
+  --ag-cs-bubble:#2F2F2F;--ag-cs-specular:transparent;--_sp:none;--_sh:none;
+  --_di:#A1A1AA;--_nd:#3F3F46;--_na:#ECECEC;--_ng:none;--_sb:#ECECEC;--_sg:none;--_rb:#D4D4D8;
+  --_g0:#ECECEC;--_g1:#171717;--_g2:transparent;--_g3:none;--_g4:#3F3F46;--_g5:#71717A;
+  --_x0:#ECECEC;--_kc:#ECECEC;--_x1:#171717;--_x2:#171717;--_x3:none;--_ks:none;
+  --_cx:0 6px 24px rgba(0,0,0,.32),0 1px 3px rgba(0,0,0,.20);
+}
+/* Codex 标志性外框：柔雾灰外壳 + 纯白圆角悬浮内容画布 */
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is(.agy-shell):not([data-has-browser-hole="true"]){
+  background:var(--shell)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .agy-sheet[data-sheet-inset]:not([data-has-browser-hole="true"]) [data-main-content-body]:not([data-has-browser-hole="true"]),
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .agy-sheet:not([data-has-browser-hole="true"]){
+  background:var(--content)!important;
+  border-top-left-radius:14px!important;
+  border-top:1px solid var(--border)!important;
+  border-left:1px solid var(--border)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="sidebar-split"],[data-testid="aux-pane-split"][data-ag-cs-aux-dual="1"])>div:nth-child(2):not([data-sash-handle]){
+  background:transparent!important;
+  opacity:0!important;
+}
+/* Codex 侧栏：零竖线、柔灰圆角选中胶囊、克制图标 */
+html[data-ag-cs-style][data-ag-cs-palette="codex"] [data-testid="sidebar-split"]>div:first-child{
+  background:var(--sidebar)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-row-sidebar"],.agy-sidebar-row){
+  border-radius:10px!important;
+  transition:background-color .14s ease,color .14s ease!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-row-sidebar"],.agy-sidebar-row):hover:not([data-selected="true"]){
+  background-color:var(--sidebar-muted)!important;
+  color:var(--foreground)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-row-sidebar"],.agy-sidebar-row)[data-selected="true"]{
+  background-color:var(--sidebar-secondary)!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border-radius:10px!important;
+  color:var(--foreground)!important;
+  font-weight:500!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-row-sidebar"],.agy-sidebar-row)[data-selected="true"]::after,
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-row-sidebar"],.agy-sidebar-row)[data-selected="true"]::before{
+  display:none!important;
+  content:none!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="new-conversation-button"],[data-testid="automations-button"],button[data-testid="project-header"]){
+  border-radius:9px!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] [data-testid="app-icon-new-conversation-button"],
+html[data-ag-cs-style][data-ag-cs-palette="codex"] [data-testid="conversation-row-sidebar"][data-selected="true"] :is(svg,[data-testid="status-loading-spinner"]){
+  color:var(--foreground)!important;
+}
+/* Codex 首页：纯净居中空白、无装饰极光、现代无衬线标题 */
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is(.ag-cs-conv-aura-host,.ag-cs-brand-glow,.ag-cs-ripple-canvas,.ag-cs-prism-rim-cv,.ag-cs-orch-canvas){
+  opacity:0!important;
+  visibility:hidden!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .agy-home [data-testid="home-greeting"] .home-greeting-title{
+  font-family:var(--font-sans)!important;
+  font-weight:500!important;
+  letter-spacing:-.02em!important;
+  color:var(--foreground)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .agy-home [data-testid="home-greeting"] .home-greeting-mark{
+  color:var(--placeholder)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .ag-cs-home-panel{
+  background:var(--card)!important;
+  background-image:none!important;
+  border:1px solid var(--card-border)!important;
+  box-shadow:0 2px 12px rgba(0,0,0,.035)!important;
+  border-radius:16px!important;
+}
+/* Codex 底部悬浮圆角输入框、无框模型选择器与圆形发送/停止按钮 */
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card{
+  border-radius:22px!important;
+  padding:12px 12px 9px!important;
+  background-color:var(--_cg)!important;
+  background-image:none!important;
+  border:1px solid var(--card-border)!important;
+  box-shadow:var(--_cx)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"] .surface-composer-card:focus-within{
+  border-color:rgba(0,0,0,.19)!important;
+  box-shadow:0 6px 24px rgba(0,0,0,.065),0 1px 3px rgba(0,0,0,.04)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"] .surface-composer-card:focus-within{
+  border-color:rgba(255,255,255,.20)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.38)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="model-selector-trigger"]{
+  background:transparent!important;
+  border-color:transparent!important;
+  color:var(--muted-foreground)!important;
+  border-radius:999px!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="model-selector-trigger"]:hover{
+  background:var(--sidebar-muted)!important;
+  border-color:transparent!important;
+  color:var(--foreground)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="send-button"]:not(:disabled){
+  width:30px!important;height:30px!important;min-width:30px!important;
+  background-color:var(--_g0)!important;
+  background-image:none!important;
+  color:var(--_g1)!important;
+  box-shadow:none!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="send-button"]:disabled{
+  width:30px!important;height:30px!important;min-width:30px!important;
+  background-color:var(--_g4)!important;
+  color:var(--_g5)!important;
+  box-shadow:none!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="input-cancel-button"]{
+  width:30px!important;height:30px!important;min-width:30px!important;
+  background-color:var(--_x0)!important;
+  box-shadow:none!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="input-cancel-button"]::before{
+  display:none!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="input-cancel-button"]::after{
+  background:var(--_kc)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .surface-composer-card [data-testid="input-cancel-button"]>:is(div,span){
+  background-color:var(--_x1)!important;
+  box-shadow:none!important;
+}
+/* Codex 对话气泡、行内代码、代码块、导轨圆点与桌宠气泡 */
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="user-message-bubble"],.agy-user-bubble){
+  background-color:var(--ag-cs-bubble)!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:18px!important;
+  box-shadow:none!important;
+  color:var(--foreground)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"] :is([data-testid="planner-response-text"],[data-testid="agent-response"],[data-testid="artifact-view"]) :not(pre)>code{
+  background-color:#F3F4F6!important;
+  color:#1F2937!important;
+  border:1px solid rgba(0,0,0,.05)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"] :is([data-testid="planner-response-text"],[data-testid="agent-response"],[data-testid="artifact-view"]) pre{
+  background-color:#F8F8F9!important;
+  border:1px solid rgba(0,0,0,.06)!important;
+  border-radius:12px!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"] :is([data-testid="planner-response-text"],[data-testid="agent-response"],[data-testid="artifact-view"]) :not(pre)>code{
+  background-color:#2F2F2F!important;
+  color:#ECECEC!important;
+  border:1px solid rgba(255,255,255,.07)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"] :is([data-testid="planner-response-text"],[data-testid="agent-response"],[data-testid="artifact-view"]) pre{
+  background-color:#171717!important;
+  border:1px solid rgba(255,255,255,.07)!important;
+  border-radius:12px!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"])>span{
+  background:var(--_nd)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] :is([data-testid="conversation-navigator-turn"],[data-testid="conversation-navigator-group"]):is(:hover,[aria-current="true"],[data-active="true"],[data-selected="true"])>span{
+  background:var(--_na)!important;
+  box-shadow:none!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"] .ag-chibi-bubble{
+  background:rgba(255,255,255,.96)!important;
+  border-color:rgba(0,0,0,.10)!important;
+  box-shadow:0 4px 16px -4px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.05)!important;
+  color:#171717!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="light"] .ag-chibi-bubble::after{
+  border-right-color:rgba(0,0,0,.10)!important;
+  border-bottom-color:rgba(0,0,0,.10)!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"][data-ag-cs-theme="dark"] .ag-chibi-bubble{
+  background:rgba(36,36,36,.95)!important;
+  border-color:rgba(255,255,255,.12)!important;
+  color:#ECECEC!important;
+}
+html[data-ag-cs-style][data-ag-cs-palette="codex"] .ag-cs-dual-stage .ag-v2-mascot-actor:hover .ag-v2-mascot-canvas{
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.14))!important;
 }

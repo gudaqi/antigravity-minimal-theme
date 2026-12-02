@@ -141,7 +141,7 @@
   const S_STR = O.freeze({ type: 'string', default: '', maxLength: 160 });
 
   const PRISM_SETTINGS_SCHEMA = O.freeze({
-    palette: mkSp(['obsidian', 'host', 'warm'], null, { claude: 'warm' }),
+    palette: mkSp(['obsidian', 'host', 'warm', 'codex'], null, { claude: 'warm' }),
     lightPreset: mkSp(['crystal', 'alabaster']),
     darkAuraStyle: mkSp(['prism', 'neon'], 'prism'),
     accentTone: mkSp(['follow', 'cobalt', 'iris', 'amber', 'mono']),
@@ -1050,9 +1050,10 @@
       renderBackend = 'canvas2d';
 
       const accent = doc?.documentElement?.getAttribute?.('data-ag-cs-accent') || 'cobalt';
+      const palNow = doc?.documentElement?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
       const studioTint =
-        accent === 'mono'
-          ? { l0: '#FAFAFB', l1: '#F2F3F5', l2: '#E7E9EE', d0: '#0C0D10', d1: '#141519', d2: '#1B1C22', glow: '161,161,170' }
+        palNow === 'codex' || accent === 'mono'
+          ? { l0: '#FFFFFF', l1: '#F7F7F8', l2: '#EFEFF1', d0: '#171717', d1: '#1E1E1E', d2: '#242424', glow: '161,161,170' }
           : accent === 'iris'
             ? { l0: '#FAF8FF', l1: '#F1ECFF', l2: '#E6DEFE', d0: '#0D0A1A', d1: '#151029', d2: '#1C1636', glow: '139,92,246' }
             : accent === 'amber'
@@ -2133,6 +2134,7 @@
         let lpText = u.setLightPresetDesc || '';
         if (!isLightTheme && u.lightPresetHintDark) lpText = u.lightPresetHintDark;
         else if (isLightTheme && curPal === 'warm' && u.lightPresetHintWarm) lpText = u.lightPresetHintWarm;
+        else if (isLightTheme && curPal === 'codex' && u.lightPresetHintCodex) lpText = u.lightPresetHintCodex;
         else if (isLightTheme && curPal === 'host' && u.lightPresetHintHost) lpText = u.lightPresetHintHost;
         if (lpDescEl[K_TC] !== lpText) lpDescEl[K_TC] = lpText;
       }
@@ -2541,7 +2543,7 @@
 
           const rowDefs = {};
           for (const r of [
-            RS('palette', [['host', U('optHost')], ['warm', warmLbl], ['obsidian', U('optObsidian')]]),
+            RS('palette', [['host', U('optHost')], ['warm', warmLbl], ['obsidian', U('optObsidian')], ['codex', U('optCodex', 'Codex 极简')]]),
             RS('lightPreset', [['crystal', U('optLightCrystal')], ['alabaster', U('optLightAlabaster')]]),
             RS('accentTone', [['follow', U('optToneFollow')], ['cobalt', U('optToneCobalt')], ['iris', U('optToneIris')], ['amber', U('optToneAmber')], ['mono', U('optToneMono')]]),
             RS('cornerStyle', [['sharp', U('optCornerSharp')], ['balanced', U('optCornerBalanced')], ['soft', U('optCornerSoft')]]),

@@ -120,7 +120,7 @@ function parseReplicaPrismConfig(searchParams) {
     omniViewer: 'off',
   };
   const allow = {
-    palette: ['obsidian', 'warm', 'host'],
+    palette: ['obsidian', 'warm', 'codex', 'host'],
     lightPreset: ['crystal', 'alabaster'],
     cornerStyle: ['sharp', 'balanced', 'soft'],
     sidebarNavFold: ['off', 'on'],

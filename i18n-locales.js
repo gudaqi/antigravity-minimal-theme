@@ -900,6 +900,9 @@
     ],
     optObsidian: ['Obsidian 深空', 'Obsidian 深空', 'Obsidian', 'オブシディアン', 'Obsidian', 'Obsidian', 'Obsidian', 'Obsidian'],
     optWarm: ['Alabaster 暖岩', 'Alabaster 暖岩', 'Alabaster Warm', 'アラバスター暖岩', 'Alabaster Warm', 'Alabaster Cálido', 'Alabaster Chaud', 'Alabaster Warm'],
+    optCodex: ['Codex 极简', 'Codex 極簡', 'Codex Minimal', 'Codex ミニマル', 'Codex 미니멀', 'Codex Minimal', 'Codex Minimal', 'Codex Minimal'],
+    optCodexLight: ['极简白纸', '極簡白紙', 'Codex Light', 'Codex ライト', 'Codex 라이트', 'Codex Claro', 'Codex Clair', 'Codex Hell'],
+    optCodexDark: ['极简深灰', '極簡深灰', 'Codex Dark', 'Codex ダーク', 'Codex 다크', 'Codex Oscuro', 'Codex Sombre', 'Codex Dunkel'],
     optClaude: ['Alabaster 暖岩', 'Alabaster 暖岩', 'Alabaster Warm', 'アラバスター暖岩', 'Alabaster Warm', 'Alabaster Cálido', 'Alabaster Chaud', 'Alabaster Warm'],
     optHost: ['跟随当前主题', '跟隨目前主題', 'Follow Host', 'ホスト連動', '호스트 따르기', 'Seguir tema', 'Suivre l’hôte', 'Host folgen'],
 
@@ -945,6 +948,16 @@
       'Siguiendo el tema anfitrión — selecciona Obsidian en modo claro para personalizar',
       'Suit le thème hôte — sélectionnez Obsidian en mode clair pour personnaliser',
       'Folgt Host-Theme — im hellen Modus Obsidian wählen zum Anpassen',
+    ],
+    lightPresetHintCodex: [
+      'Codex 极简配色已自动启用纯白圆角悬浮画布与柔雾浅灰侧栏',
+      'Codex 極簡配色已自動啟用純白圓角懸浮畫布與柔霧淺灰側欄',
+      'Codex Minimal automatically applies the floating white canvas & soft gray rail',
+      'Codex ミニマルは白基調のフローティングキャンバスとソフトグレー側欄を自動適用します',
+      'Codex 미니멀은 순백 라운드 캔버스와 부드러운 그레이 사이드바를 자동 적용합니다',
+      'Codex Minimal aplica automáticamente el lienzo blanco flotante y la barra gris suave',
+      'Codex Minimal applique automatiquement le canevas blanc flottant et la barre grise douce',
+      'Codex Minimal wendet automatisch die weiße Arbeitsfläche und sanfte graue Seitenleiste an',
     ],
 
     setTelemetryTitle: [
@@ -1692,6 +1705,9 @@
     'studioPlaceholder',
     'optObsidian',
     'optWarm',
+    'optCodex',
+    'optCodexLight',
+    'optCodexDark',
     'optHost',
     'optLightCrystal',
     'optLightAlabaster',
