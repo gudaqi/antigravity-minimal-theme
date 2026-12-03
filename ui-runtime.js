@@ -93,6 +93,26 @@ const normPeriodicPicker = (v) => (v === false || v === 'false' || v === 'off' ?
 
 const normPerfMode = (v) => (v === 'eco' || v === 'performance' ? 'performance' : v === 'quality' ? 'quality' : 'balanced');
 
+/**
+ * 规范化桌宠好感度持久化字符串，仅保留合法角色键值并过滤无效字符。
+ *
+ * @param {string} v - 原始好感度配置串
+ * @returns {string} 规范化后的 `kind:xp` 逗号分隔字符串
+ */
+const normMascotBond = (v) => {
+  if (typeof v !== 'string' || !v.trim()) return '';
+  const valid = new Set(['clawd', 'cat', 'dragon', 'whale', 'doubao']);
+  const map = O.create(null);
+  for (const part of v.trim().slice(0, 240).split(',')) {
+    const m = /^([a-z]+):(\d{1,6})$/.exec(part.trim());
+    if (m && valid.has(m[1])) {
+      const n = mn(99999, mx(0, M.floor(Number(m[2]) || 0)));
+      if (n > 0) map[m[1]] = mx(map[m[1]] || 0, n);
+    }
+  }
+  return ['clawd', 'cat', 'dragon', 'whale', 'doubao'].filter((k) => map[k] > 0).map((k) => `${k}:${map[k]}`).join(',');
+};
+
 const normalizeConfigShape = (rawCfg) => {
 const out = { ...(rawCfg || {}) };
 if (out.palette === 'claude') out.palette = 'warm';
@@ -120,6 +140,7 @@ for (const k of ['chatFontCustom', 'codeFontCustom']) out[k] = typeof out[k] ===
 for (const k of ['omniModule', 'effortMemory']) out[k] = out[k] === 'off' || out[k] === false ? 'off' : 'on';
 out.periodicModelPicker = normPeriodicPicker(out.periodicModelPicker);
 for (const [k, a, b] of [['lightPreset','alabaster','crystal'],['darkAuraStyle','neon','prism'],['thoughtTrigger','expand','preload'],['scrollBottomMotion','instant','smooth'],['thoughtView','bilingual','immersive'],['linkTarget','external','builtin'],['updateChannel','beta','stable'],['telemetryQuotaMode','both','compact'],['quotaBarStyle','bar','wave'],['navStyle','native','ruler'],['mascotPlay','quiet','full']]) out[k] = out[k] === a ? a : b;
+out.mascotBond = normMascotBond(out.mascotBond);
 const mig = (v) => { if (typeof v !== 'string') return ''; const t = v.trim(); if (!t) return ''; const low = t.toLowerCase().replace(/_/g, '-'); return low === 'yue' || low.startsWith('yue-') || low === 'zh-yue' || incS(low, 'cantonese') ? 'zh-CN' : t; };
 const rawLang = (out.language && out.language !== 'auto' ? mig(out.language) : '') || (out.lang && out.lang !== 'auto' ? mig(out.lang) : '');
 if (rawLang) out.language = out.lang = rawLang;
@@ -135,6 +156,7 @@ for (const [a, b] of [['language', 'lang'], ['homeLayout', 'homeMode'], ['placeh
 for (const [bKey, sKey] of BOOL_ALIAS_PAIRS) if (bKey in patch || sKey in patch) { const v = bKey in patch ? patch[bKey] : patch[sKey], on = v !== false && v !== 'off'; patch[bKey] = on; patch[sKey] = on ? 'on' : 'off'; }
 if ('convRipple' in patch) patch.convRipple = normConvRipple(patch.convRipple);
 if ('periodicModelPicker' in patch) patch.periodicModelPicker = normPeriodicPicker(patch.periodicModelPicker);
+if ('mascotBond' in patch) patch.mascotBond = normMascotBond(patch.mascotBond);
 for (const k of BF_KEYS) if (typeof patch[k] === 'string') patch[k] = patch[k] === 'on' || patch[k] === 'true';
 for (const k of BT_KEYS) if (typeof patch[k] === 'string') patch[k] = patch[k] !== 'off' && patch[k] !== 'false';
 for (const k of ONOFF_STR_KEYS) if (typeof patch[k] === 'boolean') patch[k] = patch[k] ? 'on' : 'off';
@@ -772,7 +794,7 @@ const acc = getAccentTone(), cn = getCornerStyle(), cf = getCodeFont(), lig = is
 runGuardedMut(() => {
 const csA = {
 style: '1', theme: dk ? 'dark' : 'light', palette: pal, 'light-preset': lp, motion: mLv,
-'perf-mode': pm, 'target-fps': tf, telemetry: tel, 'telemetry-quota': cfg.telemetryQuotaMode, 'quota-bar': cfg.quotaBarStyle, 'nav-style': cfg.navStyle, 'mascot-play': cfg.mascotPlay, 'effort-slider': eff,
+'perf-mode': pm, 'target-fps': tf, telemetry: tel, 'telemetry-quota': cfg.telemetryQuotaMode, 'quota-bar': cfg.quotaBarStyle, 'nav-style': cfg.navStyle, 'mascot-play': cfg.mascotPlay, 'mascot-bond': cfg.mascotBond || '', 'effort-slider': eff,
 'thought-translate': getThoughtTranslateMode(), accent: acc, corners: cn,
 'scroll-bottom': cfg.scrollBottomMotion, 'code-font': cf, ligatures: lig,
 ambient: String(Number(amb) / 100), 'dark-aura': cfg.darkAura, 'dark-aura-style': cfg.darkAuraStyle, home: cfg.homeLayout,

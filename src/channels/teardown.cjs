@@ -340,6 +340,8 @@ const REMOVE_EXPRESSION = `(() => {
       'data-ag-cs-scroll-bottom',
       'data-ag-cs-resizing',
       'data-ag-cs-mascot-drag',
+      'data-ag-cs-mascot-play',
+      'data-ag-cs-mascot-bond',
       'data-ag-prism-wallpaper',
       'data-ag-prism-wallpaper-hole',
       'data-ag-prism-suggester',

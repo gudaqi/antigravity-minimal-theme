@@ -968,6 +968,8 @@
   ]);
 
   const CHIBI_BOND_STORAGE_KEY = 'ag-prism:mascot-bond.v1';
+  const CHIBI_BOND_ATTR = 'data-ag-cs-mascot-bond';
+  const CHIBI_BOND_KINDS = Object.freeze(['clawd', 'cat', 'dragon', 'whale', 'doubao']);
   const CHIBI_BOND_TIERS = Object.freeze([
     { lv: 1, min: 0, next: 15, title: '初遇' },
     { lv: 2, min: 15, next: 40, title: '摸鱼搭子' },
@@ -975,6 +977,81 @@
     { lv: 4, min: 90, next: 170, title: '核心主力' },
     { lv: 5, min: 170, next: 170, title: '满级羁绊' },
   ]);
+
+  /**
+   * 解析桌宠好感度持久化字符串或 JSON，返回纯净的 `{ kind: xp }` 整数映射。
+   *
+   * @param {string|object|null|undefined} raw - 好感度原始字符串（`cat:12,whale:95` 或 JSON）或对象
+   * @returns {Record<string, number>} 各角色好感度经验映射
+   */
+  function parseBondMapData(raw) {
+    const out = {};
+    if (!raw) return out;
+    if (typeof raw === 'string') {
+      const s = raw.trim();
+      if (!s) return out;
+      if (s.startsWith('{')) {
+        try {
+          const obj = JSON.parse(s);
+          if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+            for (const k of CHIBI_BOND_KINDS) {
+              const n = floor(Number(obj[k]) || 0);
+              if (isFin(n) && n > 0) out[k] = min(99999, n);
+            }
+          }
+        } catch {}
+        return out;
+      }
+      for (const seg of s.split(',')) {
+        const m = /^([a-z]+):(\d{1,6})$/.exec(seg.trim());
+        if (m && CHIBI_BOND_KINDS.includes(m[1])) {
+          const n = floor(Number(m[2]) || 0);
+          if (n > 0) out[m[1]] = min(99999, n);
+        }
+      }
+      return out;
+    }
+    if (typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const k of CHIBI_BOND_KINDS) {
+        const n = floor(Number(raw[k]) || 0);
+        if (isFin(n) && n > 0) out[k] = min(99999, n);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * 将好感度经验映射编码为紧凑字符串（如 `cat:12,whale:95`），便于写入 `config.json` 与根节点属性。
+   *
+   * @param {Record<string, number>} map - 各角色好感度经验映射
+   * @returns {string} 规范化后的紧凑字符串
+   */
+  function encodeBondMapData(map) {
+    if (!map || typeof map !== 'object') return '';
+    const parts = [];
+    for (const k of CHIBI_BOND_KINDS) {
+      const n = floor(Number(map[k]) || 0);
+      if (isFin(n) && n > 0) parts.push(`${k}:${min(99999, n)}`);
+    }
+    return parts.join(',');
+  }
+
+  /**
+   * 合并两份好感度经验映射，按角色取较大值以防止多窗口或随机端口重启互相覆盖进度。
+   *
+   * @param {Record<string, number>} base - 基础映射
+   * @param {Record<string, number>} incoming - 新读取的映射
+   * @returns {Record<string, number>} 合并后的映射
+   */
+  function mergeBondMapData(base, incoming) {
+    const out = parseBondMapData(base);
+    const inc = parseBondMapData(incoming);
+    for (const k of CHIBI_BOND_KINDS) {
+      const n = max(out[k] || 0, inc[k] || 0);
+      if (n > 0) out[k] = n;
+    }
+    return out;
+  }
 
   /**
    * 根据角色累计好感度经验值计算当前羁绊等级、称号及升级进度。
@@ -3020,32 +3097,107 @@
      */
     const isPlayFull = () => doc?.documentElement?.getAttribute?.('data-ag-cs-mascot-play') !== 'quiet';
 
+    let bondFlushTimer = null;
+    let lastDiskBondSynced = '';
+
     /**
-     * 读取本地存储的五宠好感度经验表（< 400B 纯轻量 JSON）。
+     * 读取并合并「磁盘 config.json 属性 (`data-ag-cs-mascot-bond`) + 当前窗口 localStorage」中的五宠好感度经验。
+     * 防止因 Antigravity 重启切换随机端口导致 localStorage 隔离丢失进度。
      *
-     * @returns {Record<string, number>} 各角色种类的累计好感度经验映射
+     * @returns {Record<string, number>} 合并后的各角色累计好感度经验映射
      */
     const readBondMap = () => {
+      const diskAttr = doc?.documentElement?.getAttribute?.(CHIBI_BOND_ATTR) || '';
+      const diskMap = parseBondMapData(diskAttr);
+      lastDiskBondSynced = encodeBondMapData(diskMap);
+      let lsMap = {};
       try {
         const raw = win?.localStorage?.getItem?.(CHIBI_BOND_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch {
-        return {};
-      }
+        lsMap = parseBondMapData(raw);
+      } catch {}
+      return mergeBondMapData(diskMap, lsMap);
     };
 
     let bondMap = readBondMap();
 
     /**
-     * 将好感度经验表持久化写入 localStorage。
+     * 立即将当前好感度同步写入节点属性与宿主 `config.json`（通过 `__agPrism.saveSettingsBatch` 或 `__agPrismSetting`）。
      *
      * @returns {void}
      */
-    const saveBondMap = () => {
+    const flushBondToDiskNow = () => {
+      if (bondFlushTimer) {
+        clearTimeout(bondFlushTimer);
+        bondFlushTimer = null;
+      }
+      const latestDisk = parseBondMapData(doc?.documentElement?.getAttribute?.(CHIBI_BOND_ATTR) || '');
+      bondMap = mergeBondMapData(latestDisk, bondMap);
+      const encoded = encodeBondMapData(bondMap);
+      if (encoded === lastDiskBondSynced) return;
+      lastDiskBondSynced = encoded;
+      try {
+        doc?.documentElement?.setAttribute?.(CHIBI_BOND_ATTR, encoded);
+      } catch {}
       try {
         win?.localStorage?.setItem?.(CHIBI_BOND_STORAGE_KEY, JSON.stringify(bondMap));
       } catch {}
+      try {
+        const runtime = win?.__agPrism;
+        if (typeof runtime?.saveSettingsBatch === 'function') {
+          runtime.saveSettingsBatch({ mascotBond: encoded });
+        } else if (typeof win?.__agPrismSetting === 'function') {
+          win.__agPrismSetting(JSON.stringify({ key: 'mascotBond', value: encoded }));
+        }
+      } catch {}
+    };
+
+    /**
+     * 将好感度经验表同时写入 localStorage 与磁盘 `config.json`（高频轻点默认 900ms 防抖，升级/投喂/退场立即落盘）。
+     *
+     * @param {boolean} [immediate=false] - 是否跳过防抖立即落盘
+     * @returns {void}
+     */
+    const saveBondMap = (immediate = false) => {
+      try {
+        win?.localStorage?.setItem?.(CHIBI_BOND_STORAGE_KEY, JSON.stringify(bondMap));
+      } catch {}
+      const encoded = encodeBondMapData(bondMap);
+      try {
+        doc?.documentElement?.setAttribute?.(CHIBI_BOND_ATTR, encoded);
+      } catch {}
+      if (immediate) {
+        flushBondToDiskNow();
+        return;
+      }
+      if (bondFlushTimer) clearTimeout(bondFlushTimer);
+      bondFlushTimer = setTimeout(() => {
+        bondFlushTimer = null;
+        if (!disposed) flushBondToDiskNow();
+      }, 900);
+    };
+
+    // 若本地 localStorage 有高于磁盘的新鲜经验（旧版迁移），立即补写回磁盘 config.json
+    if (encodeBondMapData(bondMap) !== lastDiskBondSynced) {
+      saveBondMap(true);
+    }
+
+    /**
+     * 从根节点 `data-ag-cs-mascot-bond` 属性同步其他窗口或磁盘刷新的更高好感度经验值。
+     *
+     * @returns {boolean} 是否有经验变化并需要重绘
+     */
+    const syncBondFromRoot = () => {
+      const diskAttr = doc?.documentElement?.getAttribute?.(CHIBI_BOND_ATTR) || '';
+      const diskMap = parseBondMapData(diskAttr);
+      const diskEnc = encodeBondMapData(diskMap);
+      lastDiskBondSynced = diskEnc;
+      const merged = mergeBondMapData(bondMap, diskMap);
+      if (encodeBondMapData(merged) === encodeBondMapData(bondMap)) return false;
+      bondMap = merged;
+      try {
+        win?.localStorage?.setItem?.(CHIBI_BOND_STORAGE_KEY, JSON.stringify(bondMap));
+      } catch {}
+      return true;
     };
 
     /**
@@ -3066,11 +3218,13 @@
      */
     const addBondXp = (actor, delta, silent = false) => {
       if (!actor || !actor.kind || !isPlayFull()) return { lv: 1, leveledUp: false };
+      const latestDisk = parseBondMapData(doc?.documentElement?.getAttribute?.(CHIBI_BOND_ATTR) || '');
+      bondMap = mergeBondMapData(bondMap, latestDisk);
       const prev = getKindBond(actor.kind);
       bondMap[actor.kind] = max(0, floor((Number(bondMap[actor.kind]) || 0) + delta));
-      saveBondMap();
       const next = getKindBond(actor.kind);
       const leveledUp = next.lv > prev.lv;
+      saveBondMap(leveledUp || delta >= 4);
       if (leveledUp && !silent) {
         triggerChibiAnim(actor, 'spin');
         const rewardHint = next.lv === 4 ? '解锁迷你金皇冠 👑' : next.lv === 5 ? '解锁星环满级皇冠 ✦' : `升级「${next.title}」✦`;
@@ -3280,6 +3434,7 @@
       if (!actor || !actor.el || !hostEl) return;
       if (menuActor === actor && menuEl) { closeChibiMenu(); return; }
       closeChibiMenu();
+      syncBondFromRoot();
       const persona = CHIBI_PERSONAS[actor.kind] || CHIBI_PERSONAS.clawd;
       const bond = getKindBond(actor.kind);
 
@@ -3425,6 +3580,16 @@
       if (!cursorChaseOn || !isPlayFull()) return;
       chasePtrClientX = ev.clientX;
     };
+    if (win?.addEventListener) {
+      const onPageFlushBond = () => flushBondToDiskNow();
+      win.addEventListener('pagehide', onPageFlushBond, { passive: true });
+      win.addEventListener('beforeunload', onPageFlushBond, { passive: true });
+      cleanups.push(() => {
+        win.removeEventListener('pagehide', onPageFlushBond);
+        win.removeEventListener('beforeunload', onPageFlushBond);
+        flushBondToDiskNow();
+      });
+    }
     if (doc?.addEventListener) {
       doc.addEventListener('keydown', onPlayKeyDown, { passive: true, capture: true });
       doc.addEventListener('pointermove', onChasePointerMove, { passive: true });
@@ -3433,6 +3598,7 @@
         doc.removeEventListener('pointermove', onChasePointerMove);
         clearBanterSeq();
         if (banterScheduleTimer) { clearTimeout(banterScheduleTimer); banterScheduleTimer = null; }
+        if (bondFlushTimer) { clearTimeout(bondFlushTimer); bondFlushTimer = null; }
         cancelChibiReminder();
         closeChibiMenu();
       });
@@ -5682,7 +5848,7 @@
       cleanups.push(() => { win.removeEventListener?.('blur', onWBlur); win.removeEventListener?.('focus', onWFocus); });
     }
     const HAB_THEME_ATTRS = ['data-ag-cs-theme', 'data-ag-cs-accent', 'data-ag-cs-palette', 'data-ag-cs-light-preset'];
-    const rootAttrs = [WB, PM, PP_OPEN, PERF_M, RESIZE_ATTR, IGN_RM, MOT_A, ...HAB_THEME_ATTRS];
+    const rootAttrs = [WB, PM, PP_OPEN, PERF_M, RESIZE_ATTR, IGN_RM, MOT_A, CHIBI_BOND_ATTR, ...HAB_THEME_ATTRS];
     if (doc?.documentElement) {
       let wasResizingAttr = Boolean(doc.documentElement.getAttribute?.(RESIZE_ATTR) === '1');
       const onRootMut = (records) => {
@@ -5691,6 +5857,9 @@
         const resizeEnded = wasResizingAttr && !nowResizingAttr;
         wasResizingAttr = nowResizingAttr;
         if (resizeEnded) onStageResizeReleased();
+        if (Array.isArray(records) && records.some((r) => r && r.attributeName === CHIBI_BOND_ATTR)) {
+          if (syncBondFromRoot() && canDrawNow()) renderAllFrames();
+        }
         if (Array.isArray(records) && records.some((r) => r && (r.attributeName === IGN_RM || r.attributeName === MOT_A))) onReducedChange(reducedMq);
         if (!Array.isArray(records) || records.some((r) => !r || !r.attributeName || r.attributeName === WB || r.attributeName === PM || r.attributeName === PP_OPEN || r.attributeName === PERF_M)) syncPwr();
         else if (records.some((r) => r && HAB_THEME_ATTRS.includes(r.attributeName)) && canDrawNow()) renderAllFrames();

@@ -52,6 +52,56 @@ function normalizeMascotConfigValue(raw) {
   return 'r:' + parts.join(',');
 }
 
+/**
+ * 规范化桌宠好感度持久化字符串（支持 `cat:12,whale:95` 或 JSON 对象字符串，仅保留五位合法角色及整数经验）。
+ *
+ * @param {string|Record<string, number>} raw - 原始好感度配置值
+ * @returns {string|null} 规范化后的紧凑好感度字符串；若格式非法则返回 null
+ */
+function normalizeMascotBondValue(raw) {
+  const KINDS = ['clawd', 'cat', 'dragon', 'whale', 'doubao'];
+  if (raw === undefined || raw === null || raw === '') return '';
+  const map = Object.create(null);
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    if (trimmed.length > 512) return null;
+    if (trimmed.startsWith('{')) {
+      try {
+        const obj = JSON.parse(trimmed);
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+        for (const k of KINDS) {
+          const n = Math.floor(Number(obj[k]) || 0);
+          if (Number.isFinite(n) && n > 0) map[k] = Math.min(99999, n);
+        }
+      } catch {
+        return null;
+      }
+    } else {
+      for (const part of trimmed.split(',')) {
+        const seg = part.trim();
+        if (!seg) continue;
+        const m = /^([a-z]+):(\d{1,6})$/.exec(seg);
+        if (!m || !KINDS.includes(m[1])) return null;
+        const n = Math.floor(Number(m[2]) || 0);
+        if (n > 0) map[m[1]] = Math.min(99999, n);
+      }
+    }
+  } else if (typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const k of KINDS) {
+      const n = Math.floor(Number(raw[k]) || 0);
+      if (Number.isFinite(n) && n > 0) map[k] = Math.min(99999, n);
+    }
+  } else {
+    return null;
+  }
+  const out = [];
+  for (const k of KINDS) {
+    if (map[k] > 0) out.push(`${k}:${map[k]}`);
+  }
+  return out.join(',');
+}
+
 // 声明式配置 Schema：保持字段顺序与历史 DEFAULT_CONFIG / VALIDATORS / config.example.json 100% 对齐
 const CONFIG_SCHEMA = Object.freeze({
   language: Object.freeze({ type: 'enum', values: CANONICAL_LANG_VALUES, default: 'auto', aliasPair: 'lang', aliasKind: 'string' }),
@@ -84,6 +134,7 @@ const CONFIG_SCHEMA = Object.freeze({
   promptStyle: Object.freeze({ type: 'enum', values: Object.freeze(['studio', 'host']), default: 'studio', aliasOf: 'placeholderStyle' }),
   mascot: Object.freeze({ type: 'enum', values: Object.freeze(['crab', 'minis', 'quad', 'quad-minis', 'penta', 'dual', 'off']), default: 'penta', customValidate: normalizeMascotConfigValue }),
   mascotPlay: Object.freeze({ type: 'enum', values: Object.freeze(['full', 'quiet']), default: 'full' }),
+  mascotBond: Object.freeze({ type: 'string', default: '', maxLength: 120, customValidate: normalizeMascotBondValue }),
   logoInk: Object.freeze({ type: 'enum', values: Object.freeze(['accent', 'foreground']), default: 'accent' }),
   sidebarRestyle: Object.freeze({ type: 'boolean', default: true, aliasPair: 'sidebar', aliasKind: 'boolOnOff' }),
   sidebar: Object.freeze({ type: 'enum', values: ON_OFF_VALUES, default: 'on', aliasOf: 'sidebarRestyle' }),
@@ -285,6 +336,11 @@ function reconcileConfigAliases(raw) {
     if (normMascot !== null) out.mascot = normMascot;
   }
 
+  if (has('mascotBond')) {
+    const normBond = normalizeMascotBondValue(out.mascotBond);
+    out.mascotBond = normBond !== null ? normBond : '';
+  }
+
   for (const strKey of ['chatFontCustom', 'codeFontCustom']) {
     if (has(strKey)) {
       const maxLen = CONFIG_SCHEMA[strKey].maxLength || 160;
@@ -311,6 +367,7 @@ module.exports = {
   DEFAULT_CONFIG,
   VALIDATORS,
   normalizeMascotConfigValue,
+  normalizeMascotBondValue,
   validateConfigEntry,
   isPerformanceModeExplicit,
   wasPerformanceModeAuto,
