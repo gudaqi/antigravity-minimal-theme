@@ -115,6 +115,7 @@ const CONFIG_SCHEMA = Object.freeze({
   targetFps: Object.freeze({ type: 'enum', values: Object.freeze(['60', '120', '180', 'native']), default: '120' }),
   telemetryModule: Object.freeze({ type: 'enum', values: AUTO_ON_OFF_VALUES, default: 'auto', coerceBoolToOnOff: true }),
   telemetryQuotaMode: Object.freeze({ type: 'enum', values: Object.freeze(['compact', 'both']), default: 'compact' }),
+  telemetryContextRing: Object.freeze({ type: 'enum', values: Object.freeze(['on', 'off']), default: 'off', coerceBoolToOnOff: true }),
   quotaBarStyle: Object.freeze({ type: 'enum', values: Object.freeze(['wave', 'bar']), default: 'wave' }),
   navStyle: Object.freeze({ type: 'enum', values: Object.freeze(['ruler', 'native']), default: 'ruler' }),
   effortSliderModule: Object.freeze({ type: 'enum', values: AUTO_ON_OFF_VALUES, default: 'auto', coerceBoolToOnOff: true }),

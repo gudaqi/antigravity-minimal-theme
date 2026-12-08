@@ -180,6 +180,7 @@
     thoughtView: mkSp(['immersive', 'bilingual']),
     telemetryModule: S_AUTO,
     telemetryQuotaMode: mkSp(['compact', 'both']),
+    telemetryContextRing: mkSp(['on', 'off']),
     quotaBarStyle: mkSp(['wave', 'bar']),
     navStyle: mkSp(['ruler', 'native']),
     effortSliderModule: S_AUTO,
@@ -2590,6 +2591,7 @@
             RS('thoughtTrigger', [['preload', U('optTriggerPreload')], ['expand', U('optTriggerExpand')]]),
             RS('thoughtView', [['immersive', U('optThoughtImmersive')], ['bilingual', U('optThoughtBilingual')]]),
             RS('telemetryModule', autoOnOff, 'Telemetry'),
+            RS('telemetryContextRing', [['on', U('optCtxRingOn', '显示')], ['off', U('optCtxRingOff', '隐藏')]]),
             RS('quotaBarStyle', [['wave', U('optQuotaBarWave', '水波卡片')], ['bar', U('optQuotaBarBar', '极简长条')]]),
             RS('effortSliderModule', autoOnOff, 'EffortSlider'),
             RS('effortMemory', onOffStr, 'EffortMemory'),
@@ -2614,7 +2616,7 @@
             { id: 'appearance', title: U('grpAppearance'), keys: ['palette', 'lightPreset', 'darkAuraStyle', 'accentTone', 'cornerStyle', 'ambientIntensity', 'darkAura', 'motionLevel', 'targetFps', 'homeLayout', 'homeRipple', 'convRipple', 'logoInk', 'language', 'hostLocalization'] },
             { id: 'interaction', title: U('grpInteraction'), keys: ['composerRestyle', 'placeholderStyle', 'smoothCaret', 'scrollBottomMotion', 'navStyle', 'contextMenu', 'codeFont', 'codeLigatures', 'mascot', 'mascotPlay', 'sidebarRestyle', 'sidebarCompact', 'sidebarNavFold'] },
             { id: 'thought', title: U('grpThought'), keys: ['thoughtTranslate', 'thoughtTrigger', 'thoughtView'] },
-            { id: 'modules', title: U('groupModules'), keys: ['telemetryModule', 'quotaBarStyle', 'effortSliderModule', 'effortMemory', 'periodicModelPicker', 'omniModule', 'linkTarget'] },
+            { id: 'modules', title: U('groupModules'), keys: ['telemetryModule', 'telemetryContextRing', 'quotaBarStyle', 'effortSliderModule', 'effortMemory', 'periodicModelPicker', 'omniModule', 'linkTarget'] },
             { id: 'beta', title: U('grpBeta'), keys: ['sidebarStudio'] },
           ];
 

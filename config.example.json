@@ -10,6 +10,7 @@
   "targetFps": "120",
   "telemetryModule": "auto",
   "telemetryQuotaMode": "compact",
+  "telemetryContextRing": "off",
   "quotaBarStyle": "wave",
   "navStyle": "ruler",
   "effortSliderModule": "auto",

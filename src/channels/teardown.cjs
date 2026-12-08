@@ -290,6 +290,7 @@ const REMOVE_EXPRESSION = `(() => {
       'data-ag-cs-stream-active',
       'data-ag-cs-target-fps',
       'data-ag-cs-telemetry',
+      'data-ag-cs-telemetry-ctx-ring',
       'data-ag-cs-effort-slider',
       'data-ces-slider-ready',
       'data-ag-cs-thought-translate',
