@@ -649,6 +649,22 @@ const findReduxSummaries = () => {
   } catch {}
   return null;
 };
+const findReduxQuotaRoot = () => {
+  try {
+    let st = readCachedRef('__agPrismStoreRef');
+    if (!st || typeof st.getState !== 'function') {
+      findReduxSummaries();
+      st = readCachedRef('__agPrismStoreRef');
+    }
+    const qs = st && typeof st.getState === 'function' ? st.getState()?.modelQuotaApi?.queries : null;
+    if (!qs || typeof qs !== 'object') return null;
+    const entries = Object.values(qs).filter((q) => q && q.data && Array.isArray(q.data.groups) && q.data.groups.length > 0);
+    if (!entries.length) return null;
+    entries.sort((a, b) => Number(b.fulfilledTimeStamp || 0) - Number(a.fulfilledTimeStamp || 0));
+    return entries[0].data;
+  } catch {}
+  return null;
+};
 const findAgentMgr = () => {
   try {
     const c = readCachedRef('__agPrismAgentMgrRef');
@@ -1060,8 +1076,13 @@ const execWithLs = async (activeLs) => {
     };
   }
   if (params.method === 'RetrieveUserQuotaSummary') {
-    const r = await activeLs.retrieveUserQuotaSummary(params.forceRefresh ? { forceRefresh: true } : {});
-    const root = (r && r.response) || r || {};
+    let root = null;
+    if (typeof activeLs.retrieveUserQuotaSummary === 'function') {
+      const r = await activeLs.retrieveUserQuotaSummary(params.forceRefresh ? { forceRefresh: true } : {});
+      root = (r && r.response) || r || {};
+    } else {
+      root = findReduxQuotaRoot() || {};
+    }
     const groups = Array.isArray(root.groups) ? root.groups.map((g) => ({
       displayName: g && g.displayName,
       description: g && g.description,

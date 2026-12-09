@@ -1,6 +1,7 @@
 {
   "language": "auto",
   "lang": "auto",
+  "localizationOnly": "off",
   "palette": "obsidian",
   "lightPreset": "crystal",
   "darkAuraStyle": "prism",

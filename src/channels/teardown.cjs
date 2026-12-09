@@ -280,6 +280,7 @@ const REMOVE_EXPRESSION = `(() => {
     [
       'data-ag-prism',
       'data-ag-cs-style',
+      'data-ag-cs-localization-only',
       'data-ag-cs-theme',
       'data-ag-cs-palette',
       'data-ag-cs-light-preset',

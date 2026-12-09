@@ -84,7 +84,7 @@ const isElementLike = (n) => !!(n && (n.nodeType === 1 || (n.nodeType === undefi
 const safeParseJsonObj = (raw) => { if (!raw || typeof raw !== 'string') return null; try { const p = JSON.parse(raw); return p && typeof p === 'object' && !isA(p) ? p : null; } catch { return null; } };
 
 const BOOL_ALIAS_PAIRS = [['homeRipple', 'ripple'], ['composerRestyle', 'composer'], ['sidebarRestyle', 'sidebar']];
-const ONOFF_STR_KEYS = 'telemetryModule|effortSliderModule|effortMemory|omniModule|sidebarStudio|autoUpdate|sidebarNavFold|projectPartitions'.split('|');
+const ONOFF_STR_KEYS = 'telemetryModule|effortSliderModule|effortMemory|omniModule|sidebarStudio|autoUpdate|sidebarNavFold|projectPartitions|localizationOnly'.split('|');
 const BF_KEYS = 'sidebarCompact|codeLigatures|autoArchiveOnExit|ignoreReducedMotion'.split('|'), BT_KEYS = ['homeGlow', 'smoothCaret', 'contextMenu'];
 const PICK_SETS = new Map();
 const pickOf = (v, s, d) => { let set = PICK_SETS.get(s); if (!set) PICK_SETS.set(s, set = new Set(s.split('|'))); return set.has(v) ? v : d; };
@@ -134,7 +134,7 @@ out.placeholderStyle = out.promptStyle = (out.placeholderStyle ?? out.promptStyl
 out.mascot = out.mascot === 'off' || out.mascot === false ? 'off' : /^(minis|quad(-minis)?|penta|r:[ckdwb0-5,+m]+)$/.test(out.mascot) ? out.mascot : 'crab';
 out.convRipple = normConvRipple(out.convRipple);
 for (const k of BF_KEYS) out[k] = out[k] === true || out[k] === 'on';
-for (const k of ['sidebarNavFold', 'projectPartitions', 'sidebarStudio', 'autoUpdate']) out[k] = out[k] === 'on' || out[k] === true ? 'on' : 'off';
+for (const k of ['sidebarNavFold', 'projectPartitions', 'sidebarStudio', 'autoUpdate', 'localizationOnly']) out[k] = out[k] === 'on' || out[k] === true ? 'on' : 'off';
 for (const k of BT_KEYS) out[k] = out[k] === undefined ? true : out[k] !== false && out[k] !== 'off';
 for (const k of ['chatFontCustom', 'codeFontCustom']) out[k] = typeof out[k] === 'string' ? out[k].replace(/[\0\r\n]/g, '').slice(0, 160) : '';
 for (const k of ['omniModule', 'effortMemory']) out[k] = out[k] === 'off' || out[k] === false ? 'off' : 'on';
@@ -330,7 +330,13 @@ if (pal === 'obsidian' && !isDarkTheme() && getLightPreset() === 'alabaster') re
 return 'default';
 };
 
-const isMascotEnabled = () => cfg.mascot !== 'off', isStudioHome = () => cfg.homeLayout === 'studio', isCompOn = () => cfg.composerRestyle !== false, isCaretOn = () => cfg.smoothCaret !== false;
+/**
+ * 判断当前是否处于「仅汉化模式」（完全保留 Antigravity 原版 UI，不改版界面样式）。
+ *
+ * @returns {boolean} 是否启用仅汉化模式
+ */
+const isLocOnly = () => cfg.localizationOnly === 'on';
+const isMascotEnabled = () => !isLocOnly() && cfg.mascot !== 'off', isStudioHome = () => !isLocOnly() && cfg.homeLayout === 'studio', isCompOn = () => !isLocOnly() && cfg.composerRestyle !== false, isCaretOn = () => !isLocOnly() && cfg.smoothCaret !== false;
 
 let _rmFn = null;
 let _rmMql = null;
@@ -768,12 +774,21 @@ const tel = getTel(), eff = W.__agPrismEffortSlider, cp = getCrystalPrismCore(),
 const omni = W.__agPrismOmni, meta = W.__agPrismOmniServerMeta || null, sb = W.__agPrismSidebar, sbMeta = W.__agPrismSidebarMeta || null;
 const ctxMenu = getCtx(), hiInst = W.__agPrismHostI18n;
 ownedCtxMenu = ctxMenu || null;
-const motionLv = getMotionLevel(), ctxEnabled = cfg.contextMenu !== false && cfg.contextMenu !== 'off' && !destroyed, hiMode = aoMode('hostLocalization'), curLang = getLang();
-const key = [VERSION, curLang, motionLv, getTelemetryMode(), cfg.telemetryQuotaMode, cfg.telemetryContextRing, cfg.quotaBarStyle, cfg.navStyle, aoMode('effortSliderModule'), onOffMode('effortMemory'), hiMode, getThoughtTranslateMode(), cfg.thoughtTrigger === 'expand' ? 'expand' : 'preload', getThoughtView(), onOffMode('omniModule'), getLinkTarget(), +(cfg.sidebarStudio === 'on'), +ctxEnabled, meta?.baseUrl || '', sbMeta?.version || '', +!!sbMeta?.serviceReady, +!!tel, +!!eff, +!!cp, +!!hiInst, +!!th, +!!thUi, +!!omni, +!!sb, +!!ctxMenu].join('|');
+const motionLv = getMotionLevel(), locOnly = isLocOnly(), ctxEnabled = !locOnly && cfg.contextMenu !== false && cfg.contextMenu !== 'off' && !destroyed, hiMode = aoMode('hostLocalization'), curLang = getLang();
+const key = [VERSION, curLang, +locOnly, motionLv, getTelemetryMode(), cfg.telemetryQuotaMode, cfg.telemetryContextRing, cfg.quotaBarStyle, cfg.navStyle, aoMode('effortSliderModule'), onOffMode('effortMemory'), hiMode, getThoughtTranslateMode(), cfg.thoughtTrigger === 'expand' ? 'expand' : 'preload', getThoughtView(), onOffMode('omniModule'), getLinkTarget(), +(cfg.sidebarStudio === 'on'), +ctxEnabled, meta?.baseUrl || '', sbMeta?.version || '', +!!sbMeta?.serviceReady, +!!tel, +!!eff, +!!cp, +!!hiInst, +!!th, +!!thUi, +!!omni, +!!sb, +!!ctxMenu].join('|');
 if (!force && key === lastAbsorbedSyncKey) return;
 const crystalArrived = Boolean(cp && cp !== lastCrystalPrismCore);
 lastCrystalPrismCore = cp || null;
 lastAbsorbedSyncKey = key;
+if (locOnly) {
+safe(() => tel?.destroy?.()); safe(() => eff?.destroy?.());
+safe(() => omni?.destroy?.()); safe(() => sb?.destroy?.());
+safe(() => ctxMenu?.sync?.({ enabled: false, lang: curLang, motionLevel: 'off' }));
+safe(() => { if (hiMode === 'off') { hiInst?.destroy?.(); ra(de(), 'data-ag-prism-host-i18n'); } else if (isFn(hiInst?.setMode)) hiInst.setMode(hiMode === 'on' ? 'on' : 'auto'); });
+safe(() => th?.sync?.(cfg));
+safe(() => byId(SETTINGS_SEC_ID)?.__prismMountThoughtUi?.());
+return;
+}
 safe(() => tel?.sync?.(cfg)); safe(() => eff?.sync?.(cfg));
 // Ch14（effortSlider）晚到挂载 __agCrystalPrismCore 时补刷模型选择面板，确保已展开面板的水晶条立即激活
 if (crystalArrived) syncMP(latestPrimaryModelInfo);
@@ -792,8 +807,32 @@ const pal = getEffectivePalette(), lp = getLightPreset(), lang = getLang(), mLv 
 const tf = getTargetFps(), tel = getTelemetryMode(), eff = aoMode('effortSliderModule'), dk = isDarkTheme();
 const acc = getAccentTone(), cn = getCornerStyle(), cf = getCodeFont(), lig = isCodeLigaturesEnabled() ? '1' : '0', amb = getAmbientIntensitySetting();
 runGuardedMut(() => {
+if (isLocOnly()) {
+for (const a of ['data-ag-cs-style', 'data-ag-cs-has-crab', 'data-ag-cs-mascot-drag', 'data-ag-cs-sidebar-collapsed', 'data-ag-cs-cjk', 'data-ag-cs-nav-style', 'data-ag-cs-palette', 'data-ag-cs-accent', 'data-ag-cs-motion']) ra(html, a);
+setAttrIfChanged(html, 'data-ag-cs-localization-only', 'on');
+setAttrIfChanged(html, 'data-ag-cs-theme', dk ? 'dark' : 'light');
+setAttrIfChanged(html, 'data-ag-cs-lang', lang);
+setAttrIfChanged(html, 'data-ag-prism', VERSION);
+unmountCrab();
+disposeActiveHomeStudio();
+disposeActiveHostEnhancer();
+safe(() => rippleCtl.unmount());
+safe(() => convAuraCtl.unmount());
+safe(() => prismRimCtl.teardown());
+safe(() => smoothCaretCtl.teardown());
+safe(() => detachPulseBridge());
+safe(() => wMod('__agPrismFontCustomizer')?.dispose?.(D));
+syncMotionOffStyle(false);
+syncCaretListeners(false);
+rmAll('.ag-cs-sidebar-glide-pill,.ag-anim-icon,.ag-cs-model-glyph,.ag-cs-thinking-spark,[data-testid="orchestrator-effort-bar"]');
+qaE(D, '[data-ag-cs-orig-svg="1"]', (s) => { const d0 = ga(s, A_OD); if (d0) sp(s, 'display', d0); else rp(s, 'display'); s.hidden = false; ra(s, 'hidden'); ra(s, A_OS); ra(s, A_OD); });
+qaE(D, '[data-ag-cs-icon-injected]', (b) => ra(b, A_IC));
+syncAbsorbedModules(forceAbsorbed);
+tA(html, 'data-ag-prism-thought-view', getThoughtTranslateMode() !== 'off', getThoughtView());
+return;
+}
 const csA = {
-style: '1', theme: dk ? 'dark' : 'light', palette: pal, 'light-preset': lp, motion: mLv,
+style: '1', 'localization-only': 'off', theme: dk ? 'dark' : 'light', palette: pal, 'light-preset': lp, motion: mLv,
 'perf-mode': pm, 'target-fps': tf, telemetry: tel, 'telemetry-quota': cfg.telemetryQuotaMode, 'telemetry-ctx-ring': cfg.telemetryContextRing, 'quota-bar': cfg.quotaBarStyle, 'nav-style': cfg.navStyle, 'mascot-play': cfg.mascotPlay, 'mascot-bond': cfg.mascotBond || '', 'effort-slider': eff,
 'thought-translate': getThoughtTranslateMode(), accent: acc, corners: cn,
 'scroll-bottom': cfg.scrollBottomMotion, 'code-font': cf, ligatures: lig,
@@ -1845,6 +1884,11 @@ if (hb) dirtyAddedRoots.add(el);
     const { f, r, c, l, o, t, s, g, a, b, m, tk, cf } = flags, frc = !!(f || r || c);
     runGuardedMut(() => {
       applyRootAttrs(effectiveFull);
+      if (isLocOnly()) {
+        if (f || g) ensureSettingsSection();
+        if (getThoughtTranslateMode() !== 'off') safe(() => getTh()?.scan?.());
+        return;
+      }
       if (actualRouteJump) {
         for (const k of ['data-ag-cs-stage-glide', 'data-ag-cs-sonar', 'data-ag-cs-caustic']) raAll(k);
         if (fc && !inHome) sc.armConvEntryBottomPin?.(fc);
@@ -1915,6 +1959,11 @@ if (hb) dirtyAddedRoots.add(el);
       if (frc || t) ensurePulseBridge(!!(f || t));
       if (effectiveFull || s || c || o || r) syncOffscreenRunningIo();
     });
+    if (isLocOnly()) {
+      perfStats.lastSyncMs = +(pNow() - t0).toFixed(3);
+      perfStats.syncCount += 1;
+      return;
+    }
     if (effectiveFull || c || r || routeJumped) safe(() => W.__agPrismPeriodicPicker?.onHostTriggerChanged?.());
     if (!deferHeavyConvWork && (frc || l || b || t || s || g || o)) {
       const enhFlags = routeJumped ? { ...flags, f: true } : flags;

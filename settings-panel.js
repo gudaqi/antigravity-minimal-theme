@@ -30,11 +30,12 @@
 
   // Ch9 设置面板专属样式（按需注入）
   const SETTINGS_CH9_CSS = (() => {
-    const S = 'html[data-ag-cs-style] #ag-cs-settings-sec';
-    const L1 = 'html[data-ag-cs-style][data-ag-cs-theme="light"] #ag-cs-settings-sec';
-    const L2 = 'html[data-ag-cs-style]>body:is(.theme-light,.light-theme,.light) #ag-cs-settings-sec';
+    const S = ':is(html[data-ag-cs-style],html[data-ag-prism]) #ag-cs-settings-sec';
+    const L1 = ':is(html[data-ag-cs-style],html[data-ag-prism])[data-ag-cs-theme="light"] #ag-cs-settings-sec';
+    const L2 = ':is(html[data-ag-cs-style],html[data-ag-prism])>body:is(.theme-light,.light-theme,.light) #ag-cs-settings-sec';
     const RB = `${S} :is(.ag-cs-repo-sync-btn,button[data-ag-cs-repo-sync])`;
     return [
+      'html[data-ag-cs-localization-only="on"] #ag-cs-settings-sec{--_k0:var(--card,transparent);--_k1:var(--muted,rgba(128,128,128,.1));--_k2:var(--background,rgba(128,128,128,.18));--_kb:var(--border,rgba(128,128,128,.22));--_ks2:0 1px 3px rgba(0,0,0,.14);--_kw:inset 0 1px 2px rgba(0,0,0,.06);--ag-cs-border-1:var(--border,rgba(128,128,128,.2));--ag-cs-border-2:var(--border,rgba(128,128,128,.32));--ag-cs-pill-bg:var(--muted,rgba(128,128,128,.1));--ag-cs-hover-wash:rgba(128,128,128,.14);--ag-cs-r-md:6px;--_t2:background-color .12s ease,border-color .12s ease,color .12s ease;--_t3:background-color .14s ease,border-color .14s ease,color .14s ease;}',
       `${S} .divide-y{overflow:hidden;}`,
       `${S} .py-2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 15px;}`,
       `${S} .ag-cs-settings-title-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}`,
@@ -141,6 +142,7 @@
   const S_STR = O.freeze({ type: 'string', default: '', maxLength: 160 });
 
   const PRISM_SETTINGS_SCHEMA = O.freeze({
+    localizationOnly: S_OFF,
     palette: mkSp(['obsidian', 'host', 'warm', 'codex'], null, { claude: 'warm' }),
     lightPreset: mkSp(['crystal', 'alabaster']),
     darkAuraStyle: mkSp(['prism', 'neon'], 'prism'),
@@ -2551,6 +2553,7 @@
 
           const rowDefs = {};
           for (const r of [
+            RS('localizationOnly', [['off', U('optLocOnlyOff', '关闭（完整主题）')], ['on', U('optLocOnlyOn', '仅汉化（原版 UI）')]]),
             RS('palette', [['host', U('optHost')], ['warm', warmLbl], ['obsidian', U('optObsidian')], ['codex', U('optCodex', 'Codex 极简')]]),
             RS('lightPreset', [['crystal', U('optLightCrystal')], ['alabaster', U('optLightAlabaster')]]),
             RS('accentTone', [['follow', U('optToneFollow')], ['cobalt', U('optToneCobalt')], ['iris', U('optToneIris')], ['amber', U('optToneAmber')], ['mono', U('optToneMono')]]),
@@ -2613,7 +2616,7 @@
           ]) rowDefs[r.key] = r;
 
           const groups = [
-            { id: 'appearance', title: U('grpAppearance'), keys: ['palette', 'lightPreset', 'darkAuraStyle', 'accentTone', 'cornerStyle', 'ambientIntensity', 'darkAura', 'motionLevel', 'targetFps', 'homeLayout', 'homeRipple', 'convRipple', 'logoInk', 'language', 'hostLocalization'] },
+            { id: 'appearance', title: U('grpAppearance'), keys: ['localizationOnly', 'palette', 'lightPreset', 'darkAuraStyle', 'accentTone', 'cornerStyle', 'ambientIntensity', 'darkAura', 'motionLevel', 'targetFps', 'homeLayout', 'homeRipple', 'convRipple', 'logoInk', 'language', 'hostLocalization'] },
             { id: 'interaction', title: U('grpInteraction'), keys: ['composerRestyle', 'placeholderStyle', 'smoothCaret', 'scrollBottomMotion', 'navStyle', 'contextMenu', 'codeFont', 'codeLigatures', 'mascot', 'mascotPlay', 'sidebarRestyle', 'sidebarCompact', 'sidebarNavFold'] },
             { id: 'thought', title: U('grpThought'), keys: ['thoughtTranslate', 'thoughtTrigger', 'thoughtView'] },
             { id: 'modules', title: U('groupModules'), keys: ['telemetryModule', 'telemetryContextRing', 'quotaBarStyle', 'effortSliderModule', 'effortMemory', 'periodicModelPicker', 'omniModule', 'linkTarget'] },

@@ -513,12 +513,21 @@ function createChannelRegistry({ builders, readConfig }) {
   const alwaysEnabled = () => true;
   const specMap = new Map(CHANNEL_STATIC_SPECS.map((s) => [s.id, s]));
 
+  // 纯汉化模式下仅保留宿主汉化、Swarm 汉化、可选思考翻译与设置面板，彻底屏蔽所有 UI 改版通道
+  const LOC_ONLY_ALLOWED_CHANNELS = new Set(['hostI18n', 'swarmI18n', 'thought', 'settings']);
   const bindEntry = (id, shouldEnable, build, buildForReport) => {
     const spec = specMap.get(id);
-    const resolvedShouldEnable =
+    const baseShouldEnable =
       typeof shouldEnable === 'function'
         ? shouldEnable
         : (cfg) => spec.defaultShouldEnable(cfg && typeof cfg === 'object' ? reconcileConfigAliases(cfg) : readConfig());
+    const resolvedShouldEnable = (cfg, ...rest) => {
+      const effectiveCfg = cfg && typeof cfg === 'object' ? cfg : readConfig();
+      if ((effectiveCfg?.localizationOnly === 'on' || effectiveCfg?.localizationOnly === true) && !LOC_ONLY_ALLOWED_CHANNELS.has(id)) {
+        return false;
+      }
+      return baseShouldEnable(cfg, ...rest);
+    };
     return Object.freeze({
       ...spec,
       shouldEnable: resolvedShouldEnable,
